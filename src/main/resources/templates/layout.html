@@ -17,6 +17,12 @@
     <meta property="og:url" th:content="${canonical}">
   </th:block>
   <link rel="alternate" type="application/rss+xml" title="saip" th:href="@{/rss.xml}">
+  <th:block th:with="gaId=${@environment.getProperty('blog.ga-id', '')}">
+    <th:block th:unless="${gaId.isEmpty()}">
+      <script async th:src="|https://www.googletagmanager.com/gtag/js?id=${gaId}|"></script>
+      <script th:src="@{/js/ga.js}" th:data-id="${gaId}"></script>
+    </th:block>
+  </th:block>
   <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
   <link rel="stylesheet" th:href="@{/css/site.css}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css" media="(prefers-color-scheme: light)"
@@ -53,6 +59,9 @@
   <main class="main" th:replace="${content}">본문</main>
   <aside class="toc" th:replace="${toc}"></aside>
 </div>
+<footer class="footer">
+  <a th:href="@{/privacy}">개인정보처리방침</a> · <a th:href="@{/rss.xml}">RSS</a>
+</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"
         integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>
 <script type="module" th:src="@{/js/site.js}"></script>

@@ -30,3 +30,5 @@ blog:
   base-url: ${BLOG_BASE_URL:http://localhost:8080}
   admin-email: ${BLOG_ADMIN_EMAIL:}
   image-dir: ${BLOG_IMAGE_DIR:data/images}
+  # GA4 측정 ID(G-...). 비어 있으면 분석 스크립트를 싣지 않는다(개발·테스트).
+  ga-id: ${BLOG_GA_ID:}

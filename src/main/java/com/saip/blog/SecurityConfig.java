@@ -19,12 +19,14 @@ class SecurityConfig {
 
 	/**
 	 * 스크립트는 우리 사이트와 두 CDN(highlight.js, Mermaid)만. 스타일 인라인은 Mermaid가 SVG에 &lt;style&gt;을 넣어서 허용한다. connect-src의 jsdelivr는
-	 * Mermaid ESM이 나머지 조각을 불러올 때 쓴다.
+	 * Mermaid ESM이 나머지 조각을 불러올 때 쓴다. googletagmanager·google-analytics는 GA4(gtag 스크립트와 통계 전송)용이다.
 	 */
 	static final String CSP = "default-src 'self'; "
-			+ "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
-			+ "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data:; "
-			+ "connect-src 'self' https://cdn.jsdelivr.net; font-src 'self' data:; object-src 'none'; base-uri 'self'; "
+			+ "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.googletagmanager.com; "
+			+ "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
+			+ "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; "
+			+ "connect-src 'self' https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com "
+			+ "https://*.googletagmanager.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; "
 			+ "form-action 'self'; frame-ancestors 'none'";
 
 	/** Claude Code용 API: Bearer 토큰 필수, 쿠키·세션을 쓰지 않으므로 CSRF는 끈다. */

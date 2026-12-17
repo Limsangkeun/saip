@@ -264,3 +264,6 @@ button.link.danger { color: #cf222e; }
   .main h1 { font-size: 26px; }
   .list li { flex-direction: column; gap: 2px; }
 }
+
+/* 모든 페이지 하단: 개인정보처리방침·RSS */
+.footer { padding: 20px 16px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 13px; text-align: center; }

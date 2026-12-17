@@ -146,6 +146,19 @@ class PageControllerTest {
 	}
 
 	@Test
+	void privacyPageIsLinkedFromFooter() throws Exception {
+		mvc.perform(get("/privacy"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("개인정보 보호책임자")));
+		mvc.perform(get("/")).andExpect(content().string(containsString("<a href=\"/privacy\">개인정보처리방침</a>")));
+	}
+
+	@Test
+	void noAnalyticsWithoutGaId() throws Exception {
+		mvc.perform(get("/")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("googletagmanager"))));
+	}
+
+	@Test
 	void robotsPointsToSitemap() throws Exception {
 		mvc.perform(get("/robots.txt"))
 			.andExpect(status().isOk())

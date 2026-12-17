@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main}, ~{})}">
+<head><title>개인정보처리방침 · saip</title></head>
+<body>
+<main class="main">
+  <!-- 연락처는 서버 환경변수 BLOG_ADMIN_EMAIL을 그대로 보여 준다(저장소에 이메일을 적지 않기 위해) -->
+  <article th:with="email=${@environment.getProperty('blog.admin-email', '')}">
+    <h1>개인정보처리방침</h1>
+    <p class="meta">시행일 2026-12-17</p>
+    <div class="markdown">
+      <p>saip(이하 "이 사이트")는 방문자의 개인정보를 아래와 같이 처리합니다.</p>
+
+      <h2>1. 수집하는 항목과 목적</h2>
+      <ul>
+        <li><strong>댓글 작성(Google 로그인)</strong>: Google 계정 고유 번호, 이름, 댓글 내용. 댓글 작성자를 표시하고 본인만 수정·삭제할 수 있게 하는 데 씁니다.
+          로그인할 때 Google이 이메일 주소도 알려 주지만, 데이터베이스에 저장하지 않고 로그인한 동안에만 운영자 여부를 확인하는 데 씁니다.</li>
+        <li><strong>방문 통계(Google Analytics)</strong>: 방문한 페이지, 유입 경로, 브라우저·기기 정보, 대략적인 위치. 어떤 글이 읽히는지 파악해 사이트를 개선하는 데 씁니다.</li>
+      </ul>
+
+      <h2>2. 보유 기간과 파기</h2>
+      <ul>
+        <li>댓글 정보는 댓글을 삭제하면 바로 지웁니다. 매일 만드는 백업에는 최대 14일 남아 있다가 자동으로 삭제됩니다.</li>
+        <li>로그인 정보는 로그아웃하거나 세션이 끝나면 사라집니다.</li>
+        <li>방문 통계는 Google Analytics의 보관 설정에 따릅니다.</li>
+      </ul>
+
+      <h2>3. 처리 위탁과 국외 이전</h2>
+      <ul>
+        <li><strong>Google LLC</strong>(미국): 로그인 인증, 방문 통계 분석.</li>
+        <li><strong>Amazon Web Services</strong>: 사이트 서버(호주 시드니 리전)와 백업 저장소(서울 리전). 댓글 정보가 이곳에 저장됩니다.</li>
+      </ul>
+
+      <h2>4. 쿠키</h2>
+      <ul>
+        <li>로그인 상태를 유지하는 세션 쿠키를 씁니다.</li>
+        <li>Google Analytics가 방문자를 구분하는 쿠키(<code>_ga</code> 등)를 씁니다.</li>
+        <li>브라우저 설정에서 쿠키를 거부할 수 있습니다. 이 경우 로그인과 댓글 작성을 쓸 수 없습니다.
+          방문 통계만 거부하려면 <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google 애널리틱스 차단 부가기능</a>을 쓰세요.</li>
+      </ul>
+
+      <h2>5. 이용자의 권리</h2>
+      <p>자기 댓글은 직접 수정·삭제할 수 있습니다. 그 밖의 개인정보 열람·정정·삭제·처리 정지는 아래 연락처로 요청하시면 지체 없이 처리합니다.</p>
+
+      <h2>6. 개인정보 보호책임자</h2>
+      <p>saip 운영자 · <a th:href="|mailto:${email}|" th:text="${email}">이메일</a></p>
+
+      <h2>7. 변경</h2>
+      <p>이 방침을 바꾸면 이 페이지에 시행일과 함께 알립니다.</p>
+    </div>
+  </article>
+</main>
+</body>
+</html>

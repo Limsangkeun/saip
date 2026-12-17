@@ -69,6 +69,11 @@ class PageController {
 		return "note";
 	}
 
+	@GetMapping("/privacy")
+	String privacy() {
+		return "privacy";
+	}
+
 	@GetMapping("/search")
 	String search(@RequestParam(defaultValue = "") String q, Model model) {
 		model.addAttribute("q", q);
