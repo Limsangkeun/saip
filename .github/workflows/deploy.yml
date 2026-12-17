@@ -77,5 +77,6 @@ jobs:
         run: |
           scp deploy/compose.yaml deploy/Caddyfile deploy/backup.sh "$TARGET:saip/"
           ssh "$TARGET" "cd ~/saip && sed -i 's/^APP_TAG=.*/APP_TAG=${{ github.sha }}/' .env && docker compose pull app && docker compose up -d && docker image prune -af > /dev/null"
+      # 사이트는 Cloudflare를 거쳐 들어오므로 SSH 주소(서버 IP)가 아니라 도메인으로 확인한다
       - name: 상태 확인
-        run: curl -fsS -o /dev/null --retry 10 --retry-delay 6 --retry-all-errors "https://${{ secrets.SSH_HOST }}/"
+        run: curl -fsS -o /dev/null --retry 10 --retry-delay 6 --retry-all-errors https://saip.nexus/
