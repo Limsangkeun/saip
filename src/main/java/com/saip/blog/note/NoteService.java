@@ -64,7 +64,7 @@ public class NoteService {
 	}
 
 	public List<Note> recent(int limit) {
-		return notes.findAllByOrderByUpdatedAtDesc(Limit.of(limit));
+		return notes.findAllByOrderByCreatedAtDescIdDesc(Limit.of(limit));
 	}
 
 	public List<Note> search(String q) {

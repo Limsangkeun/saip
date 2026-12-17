@@ -8,6 +8,13 @@
     <p class="meta" th:text="${note.category.name + ' · 마지막 수정 ' + @dates.day(note.updatedAt)}">배포 · 마지막 수정 2026-10-24</p>
     <div class="markdown" th:utext="${html}">본문</div>
   </article>
+  <!-- 검색 엔진용 구조화 데이터. 실행되는 스크립트가 아니라 CSP와 상관없다. 문자열은 Thymeleaf가 JSON으로 이스케이프한다. -->
+  <script type="application/ld+json" th:inline="javascript">
+  {"@context":"https://schema.org","@type":"BlogPosting","inLanguage":"ko-KR",
+   "headline":[[${note.title}]],"description":[[${description}]],
+   "datePublished":[[${note.createdAt.toString()}]],"dateModified":[[${note.updatedAt.toString()}]],
+   "mainEntityOfPage":[[${canonical}]]}
+  </script>
 
   <section id="comments" class="comments">
     <h2 th:text="${'댓글 ' + #lists.size(comments)}">댓글 0</h2>

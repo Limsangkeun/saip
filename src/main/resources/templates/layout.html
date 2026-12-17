@@ -7,15 +7,16 @@
   <meta name="_csrf" th:if="${_csrf}" th:content="${_csrf.token}">
   <meta name="_csrf_header" th:if="${_csrf}" th:content="${_csrf.headerName}">
   <title th:replace="${title}">saip</title>
-  <th:block th:if="${note != null and description != null}">
+  <th:block th:if="${description != null}">
     <meta name="description" th:content="${description}">
     <link rel="canonical" th:href="${canonical}">
-    <meta property="og:type" content="article">
+    <meta property="og:type" th:content="${note != null} ? 'article' : 'website'">
     <meta property="og:site_name" content="saip">
-    <meta property="og:title" th:content="${note.title}">
+    <meta property="og:title" th:content="${note != null} ? ${note.title} : 'saip · 학습 노트'">
     <meta property="og:description" th:content="${description}">
     <meta property="og:url" th:content="${canonical}">
   </th:block>
+  <link rel="alternate" type="application/rss+xml" title="saip" th:href="@{/rss.xml}">
   <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
   <link rel="stylesheet" th:href="@{/css/site.css}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css" media="(prefers-color-scheme: light)"
@@ -42,7 +43,7 @@
 </header>
 <div class="page">
   <nav class="side" aria-label="주제">
-    <details th:each="cat : ${tree}" open>
+    <details th:each="cat : ${tree}" th:open="${note != null and note.category.slug == cat.slug}">
       <summary class="cat" th:text="${cat.name}">배포</summary>
       <a th:each="n : ${cat.notes}" th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${n.title}"
          th:classappend="${note != null and note.slug == n.slug} ? 'on'">Docker</a>

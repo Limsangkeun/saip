@@ -1,5 +1,7 @@
 package com.saip.blog.web;
 
+import static java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME;
+
 import com.saip.blog.comment.CommentController;
 import com.saip.blog.comment.CommentService;
 import com.saip.blog.markdown.MarkdownRenderer;
@@ -7,6 +9,7 @@ import com.saip.blog.note.Category;
 import com.saip.blog.note.Note;
 import com.saip.blog.note.NoteNotFoundException;
 import com.saip.blog.note.NoteService;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -47,6 +50,8 @@ class PageController {
 	@GetMapping("/")
 	String home(Model model) {
 		model.addAttribute("notes", notes.recent(20));
+		model.addAttribute("canonical", homeUrl());
+		model.addAttribute("description", SITE_DESCRIPTION);
 		return "home";
 	}
 
@@ -81,7 +86,36 @@ class PageController {
 			.map(n -> "<url><loc>" + noteUrl(n) + "</loc><lastmod>" + n.getUpdatedAt() + "</lastmod></url>\n")
 			.collect(Collectors.joining());
 		return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-				+ "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" + urls + "</urlset>\n";
+				+ "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" + "<url><loc>" + homeUrl()
+				+ "</loc></url>\n" + urls + "</urlset>\n";
+	}
+
+	/** 네이버 서치어드바이저 등 피드 구독용. 최근 작성한 노트 20개. */
+	@GetMapping(value = "/rss.xml", produces = "application/rss+xml;charset=UTF-8")
+	@ResponseBody
+	String rss() {
+		String items = notes.recent(20)
+			.stream()
+			.map(n -> "<item><title>" + xml(n.getTitle()) + "</title><link>" + noteUrl(n) + "</link><guid>" + noteUrl(n)
+					+ "</guid><pubDate>" + RFC_1123_DATE_TIME.format(n.getCreatedAt().atZone(SEOUL))
+					+ "</pubDate><category>" + xml(n.getCategory().getName()) + "</category><description>"
+					+ xml(markdown.summary(n.getBodyMd(), 150)) + "</description></item>\n")
+			.collect(Collectors.joining());
+		return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\"><channel>\n<title>saip · 학습 노트</title><link>"
+				+ homeUrl() + "</link><description>" + SITE_DESCRIPTION + "</description><language>ko-KR</language>\n"
+				+ items + "</channel></rss>\n";
+	}
+
+	static final String SITE_DESCRIPTION = "Java·Spring, 배포와 운영, 웹 보안, AI 활용 개발을 직접 해 보며 정리한 학습 노트.";
+
+	private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
+
+	private static String xml(String s) {
+		return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+	}
+
+	private static String homeUrl() {
+		return ServletUriComponentsBuilder.fromCurrentContextPath().path("/").toUriString();
 	}
 
 	/** 한글 슬러그를 퍼센트 인코딩한 절대 주소. 인코딩 결과에는 &amp;·&lt; 가 없어 XML에 그대로 넣어도 된다. */

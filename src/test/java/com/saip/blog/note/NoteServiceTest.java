@@ -159,12 +159,13 @@ class NoteServiceTest {
 	}
 
 	@Test
-	void recentOrdersByUpdatedAt() {
+	void recentOrdersByCreatedAt() {
+		// 수정해도 순서가 바뀌지 않아야 한다(일괄 수정 한 번에 목록 전체가 뒤집히지 않도록)
 		notes.create("A", "misc", "기타", "a");
 		notes.create("B", "misc", "기타", "b");
 		notes.update("a", "A", "misc", null, "a2");
 
-		assertEquals("A", notes.recent(10).get(0).getTitle());
+		assertEquals("B", notes.recent(10).get(0).getTitle());
 	}
 
 }

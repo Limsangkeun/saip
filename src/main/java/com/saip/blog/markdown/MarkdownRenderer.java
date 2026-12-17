@@ -78,10 +78,22 @@ public class MarkdownRenderer {
 		}
 	}
 
-	/** 검색 결과·공유 미리보기에 쓸 요약. 마크다운 문법을 벗긴 평문을 한 줄로 이어 max자까지 자른다. */
+	/**
+	 * 검색 결과·공유 미리보기에 쓸 요약. 마크다운 문법을 벗긴 평문을 한 줄로 이어 max자 안에서 자른다. 앞쪽 절반 안에 문장 끝이 있으면 거기서, 없으면
+	 * 단어 경계에서 자르고 …를 붙인다.
+	 */
 	public String summary(String md, int max) {
 		String plain = text.render(parse(md)).replaceAll("\\s+", " ").strip();
-		return plain.length() <= max ? plain : plain.substring(0, max - 1) + "…";
+		if (plain.length() <= max) {
+			return plain;
+		}
+		String cut = plain.substring(0, max);
+		int sentence = Math.max(cut.lastIndexOf(". "), Math.max(cut.lastIndexOf("? "), cut.lastIndexOf("! ")));
+		if (sentence >= max / 2) {
+			return cut.substring(0, sentence + 1);
+		}
+		int space = cut.lastIndexOf(' ', max - 2);
+		return (space >= max / 2 ? cut.substring(0, space) : cut.substring(0, max - 1)) + "…";
 	}
 
 }

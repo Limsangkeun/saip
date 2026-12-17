@@ -57,6 +57,17 @@ class MarkdownRendererTest {
 	}
 
 	@Test
+	void summaryCutsAtSentenceEnd() {
+		assertThat(renderer.summary("첫 번째 문장은 여기서 끝난다. 두 번째 문장은 아주 길어서 잘린다.", 25))
+			.isEqualTo("첫 번째 문장은 여기서 끝난다.");
+	}
+
+	@Test
+	void summaryCutsAtWordWhenNoSentenceEnd() {
+		assertThat(renderer.summary("가나다 라마바 사아자 차카타 파하", 12)).isEqualTo("가나다 라마바…");
+	}
+
+	@Test
 	void blocksJavascriptLinks() {
 		assertThat(renderer.render("[x](javascript:alert(1))")).doesNotContain("javascript:");
 	}

@@ -99,6 +99,53 @@ class PageControllerTest {
 	}
 
 	@Test
+	void sitemapListsHome() throws Exception {
+		mvc.perform(get("/sitemap.xml")).andExpect(content().string(containsString("<loc>http://localhost/</loc>")));
+	}
+
+	@Test
+	void homeHasDescriptionAndRssLink() throws Exception {
+		mvc.perform(get("/"))
+			.andExpect(content().string(containsString("<meta name=\"description\" content=\"")))
+			.andExpect(content().string(containsString("<meta property=\"og:type\" content=\"website\">")))
+			.andExpect(content().string(containsString("<link rel=\"canonical\" href=\"http://localhost/\">")))
+			.andExpect(content().string(
+					containsString("<link rel=\"alternate\" type=\"application/rss+xml\" title=\"saip\" href=\"/rss.xml\">")));
+	}
+
+	@Test
+	void rssListsNotesEscaped() throws Exception {
+		notes.create("A & B <C>", "deploy", "배포", "본문이다.");
+
+		mvc.perform(get("/rss.xml"))
+			.andExpect(status().isOk())
+			.andExpect(content().contentTypeCompatibleWith("application/rss+xml"))
+			.andExpect(content().string(containsString("<title>A &amp; B &lt;C&gt;</title>")))
+			.andExpect(content().string(containsString("<description>본문이다.</description>")))
+			.andExpect(content().string(containsString("<pubDate>")));
+	}
+
+	@Test
+	void notePageHasJsonLd() throws Exception {
+		notes.create("Docker", "deploy", "배포", "본문");
+
+		mvc.perform(get("/notes/docker"))
+			.andExpect(content().string(containsString("<script type=\"application/ld+json\">")))
+			.andExpect(content().string(containsString("\"headline\":\"Docker\"")))
+			.andExpect(content().string(containsString("\"datePublished\":")));
+	}
+
+	@Test
+	void sidebarOpensOnlyCurrentCategory() throws Exception {
+		notes.create("Docker", "deploy", "배포", "본문");
+		notes.create("JPA", "db", "DB", "본문");
+
+		String html = mvc.perform(get("/notes/docker")).andReturn().getResponse().getContentAsString();
+		org.junit.jupiter.api.Assertions.assertTrue(html.contains("<details open=\"open\">\n      <summary class=\"cat\">배포</summary>"), html);
+		org.junit.jupiter.api.Assertions.assertTrue(html.contains("<details>\n      <summary class=\"cat\">DB</summary>"), html);
+	}
+
+	@Test
 	void robotsPointsToSitemap() throws Exception {
 		mvc.perform(get("/robots.txt"))
 			.andExpect(status().isOk())

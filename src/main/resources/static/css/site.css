@@ -164,6 +164,8 @@ button.link.danger { color: #cf222e; }
 .side a.on { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
 
 .main { padding: 32px 48px 80px; width: 100%; box-sizing: border-box; }
+/* 글 페이지만 한 줄 길이를 한글 40자 안팎으로 제한한다(너무 길면 읽다 줄을 놓친다). 관리 화면 등은 넓게 쓴다. */
+.main > article, .main > .comments { max-width: 800px; margin-inline: auto; }
 .main h1 { margin: 0 0 4px; font-size: 32px; line-height: 1.3; }
 .meta { color: var(--muted); font-size: 14px; }
 .empty { color: var(--muted); }
@@ -181,7 +183,9 @@ button.link.danger { color: #cf222e; }
 .list li a { font-weight: 600; }
 
 /* 노트 본문 */
-.markdown { margin-top: 24px; }
+.markdown { margin-top: 24px; font-size: 17px; line-height: 1.75; }
+/* 한글은 어절 단위로 줄을 바꾸고, 긴 URL·영단어는 어디서든 끊는다 */
+.markdown p, .markdown li, .markdown td { word-break: keep-all; overflow-wrap: anywhere; }
 .markdown h2 { margin: 40px 0 12px; padding-bottom: 6px; font-size: 24px; border-bottom: 1px solid var(--line-soft); }
 .markdown h3 { margin: 28px 0 8px; font-size: 19px; }
 .markdown h2, .markdown h3 { scroll-margin-top: 72px; }
