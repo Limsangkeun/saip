@@ -23,6 +23,10 @@
       <script th:src="@{/js/ga.js}" th:data-id="${gaId}"></script>
     </th:block>
   </th:block>
+  <!-- 애드센스 자동 광고. 광고 위치는 Google이 정한다 -->
+  <th:block th:with="adClient=${@environment.getProperty('blog.adsense-client', '')}">
+    <script async th:unless="${adClient.isEmpty()}" th:src="|https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}|" crossorigin="anonymous"></script>
+  </th:block>
   <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
   <link rel="stylesheet" th:href="@{/css/site.css}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css" media="(prefers-color-scheme: light)"

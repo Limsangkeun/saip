@@ -159,6 +159,12 @@ class PageControllerTest {
 	}
 
 	@Test
+	void noAdsWithoutAdsenseClient() throws Exception {
+		mvc.perform(get("/")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("adsbygoogle"))));
+		mvc.perform(get("/ads.txt")).andExpect(status().isNotFound());
+	}
+
+	@Test
 	void robotsPointsToSitemap() throws Exception {
 		mvc.perform(get("/robots.txt"))
 			.andExpect(status().isOk())

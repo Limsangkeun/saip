@@ -32,3 +32,5 @@ blog:
   image-dir: ${BLOG_IMAGE_DIR:data/images}
   # GA4 측정 ID(G-...). 비어 있으면 분석 스크립트를 싣지 않는다(개발·테스트).
   ga-id: ${BLOG_GA_ID:}
+  # 애드센스 게시자 ID(ca-pub-...). 비어 있으면 광고 스크립트와 ads.txt를 내보내지 않는다(개발·테스트).
+  adsense-client: ${BLOG_ADSENSE_CLIENT:}

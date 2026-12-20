@@ -12,6 +12,7 @@ import com.saip.blog.note.NoteService;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @Controller
@@ -109,6 +111,16 @@ class PageController {
 		return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\"><channel>\n<title>saip · 학습 노트</title><link>"
 				+ homeUrl() + "</link><description>" + SITE_DESCRIPTION + "</description><language>ko-KR</language>\n"
 				+ items + "</channel></rss>\n";
+	}
+
+	/** 애드센스 판매자 선언. 게시자 ID가 없으면(개발·테스트) 404. */
+	@GetMapping(value = "/ads.txt", produces = "text/plain;charset=UTF-8")
+	@ResponseBody
+	String adsTxt(@Value("${blog.adsense-client:}") String client) {
+		if (client.isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+		return "google.com, " + client.replaceFirst("^ca-", "") + ", DIRECT, f08c47fec0942fa0\n";
 	}
 
 	static final String SITE_DESCRIPTION = "Java·Spring, 배포와 운영, 웹 보안, AI 활용 개발을 직접 해 보며 정리한 학습 노트.";

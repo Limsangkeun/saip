@@ -36,7 +36,7 @@ class ProxyHeadersTest {
 		mvc.perform(get("/"))
 			.andExpect(header().string("Content-Security-Policy",
 					allOf(containsString("default-src 'self'"),
-							containsString("script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.googletagmanager.com;"),
+							containsString("script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.googletagmanager.com "),
 							containsString("object-src 'none'"), containsString("frame-ancestors 'none'"))));
 	}
 

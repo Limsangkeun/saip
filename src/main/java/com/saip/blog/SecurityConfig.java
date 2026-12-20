@@ -20,13 +20,19 @@ class SecurityConfig {
 	/**
 	 * 스크립트는 우리 사이트와 두 CDN(highlight.js, Mermaid)만. 스타일 인라인은 Mermaid가 SVG에 &lt;style&gt;을 넣어서 허용한다. connect-src의 jsdelivr는
 	 * Mermaid ESM이 나머지 조각을 불러올 때 쓴다. googletagmanager·google-analytics는 GA4(gtag 스크립트와 통계 전송)용이다.
+	 * googlesyndication·doubleclick·adtrafficquality·google.com·gstatic은 애드센스 자동 광고(스크립트, 광고 iframe, 동의 배너)용이다.
+	 * 광고 이미지는 여러 광고주 도메인에서 오므로 img-src는 https 전체를 허용한다.
 	 */
+	private static final String ADS = "https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google "
+			+ "https://*.google.com https://*.gstatic.com";
+
 	static final String CSP = "default-src 'self'; "
-			+ "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.googletagmanager.com; "
+			+ "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.googletagmanager.com " + ADS + "; "
 			+ "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
-			+ "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; "
+			+ "img-src 'self' data: https:; "
 			+ "connect-src 'self' https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com "
-			+ "https://*.googletagmanager.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; "
+			+ "https://*.googletagmanager.com " + ADS + "; frame-src " + ADS + "; "
+			+ "font-src 'self' data:; object-src 'none'; base-uri 'self'; "
 			+ "form-action 'self'; frame-ancestors 'none'";
 
 	/** Claude Code용 API: Bearer 토큰 필수, 쿠키·세션을 쓰지 않으므로 CSRF는 끈다. */
