@@ -12,7 +12,9 @@ import com.saip.blog.note.NoteNotFoundException;
 import com.saip.blog.note.NoteService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -71,7 +73,14 @@ class PageController {
 
 	@GetMapping("/")
 	String home(Model model, HttpServletRequest request) {
-		List<Note> recent = notes.recent(9);
+		List<Note> recent = new ArrayList<>(notes.recent(9));
+		// 크게 보여주는 세 편은 되도록 주제가 서로 다르게 고른다(첫 편은 항상 최신 글)
+		Set<Long> topics = new HashSet<>();
+		List<Note> big = recent.stream().filter(n -> topics.add(n.getCategory().getId())).limit(3).toList();
+		if (big.size() == 3) {
+			recent.removeAll(big);
+			recent.addAll(0, big);
+		}
 		model.addAttribute("notes", withSummaries(recent));
 		// 크게 보여주는 세 편의 첫 코드(없으면 null)
 		model.addAttribute("codes", recent.stream().limit(3).map(n -> markdown.firstCode(n.getBodyMd(), 10)).toList());

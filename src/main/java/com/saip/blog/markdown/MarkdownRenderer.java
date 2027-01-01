@@ -110,7 +110,7 @@ public class MarkdownRenderer {
 		return Math.max(1, Math.round(plain(md).length() / 500f));
 	}
 
-	/** 코드 블록(다이어그램 제외)을 앞에서부터 이어 붙인 max줄. 홈의 대표 카드에 쓴다. 없으면 null. */
+	/** 코드 블록(다이어그램 제외)을 앞에서부터 이어 붙인 max줄(import 줄은 뺀다). 홈의 대표 카드에 쓴다. 없으면 null. */
 	public String firstCode(String md, int max) {
 		List<String> found = new ArrayList<>();
 		parser.parse(md).accept(new AbstractVisitor() {
@@ -122,7 +122,11 @@ public class MarkdownRenderer {
 			}
 		});
 		return found.isEmpty() ? null
-				: String.join("\n\n", found.stream().map(String::strip).toList()).lines().limit(max).collect(Collectors.joining("\n"));
+				: String.join("\n\n", found.stream().map(String::strip).toList()).lines()
+					.filter(l -> !l.matches("(import|from|package|using) .*")) // 불러오기 줄은 내용을 알려 주지 못한다
+					.dropWhile(String::isBlank)
+					.limit(max)
+					.collect(Collectors.joining("\n"));
 	}
 
 	/** 본문에서 검색어가 처음 나온 곳의 앞뒤. 평문이라 화면에서는 th:text로 출력한다. */

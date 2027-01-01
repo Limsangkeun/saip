@@ -63,6 +63,12 @@ export async function enhance(root) {
 
   // ② 코드 블록 색상
   if (window.hljs) {
+    // 기본 묶음에 없는 언어는 글에 나올 때만 불러온다. 못 불러오면 색 없이 보인다
+    await Promise.all(['dockerfile', 'dart', 'powershell', 'groovy'].filter((l) => !hljs.getLanguage(l) && root.querySelector('code.language-' + l))
+      .map((l) => new Promise((done) => {
+        const script = Object.assign(document.createElement('script'), { src: `/js/hljs-11.11.1/${l}.min.js`, onload: done, onerror: done });
+        document.head.append(script);
+      })));
     for (const code of root.querySelectorAll('pre > code:not(.language-mermaid)')) window.hljs.highlightElement(code);
   }
 
@@ -113,7 +119,13 @@ export async function enhance(root) {
       div.className = 'mermaid';
       const bar = document.createElement('figcaption');
       bar.append(Object.assign(document.createElement('span'), { textContent: '그림' }), zoomButton(figure));
-      figure.append(bar, div);
+      // 화면보다 긴 그림은 윗부분만 보이고 펼칠 수 있다
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'diagram-more';
+      more.textContent = '그림 펼치기';
+      more.addEventListener('click', () => { more.textContent = figure.classList.toggle('open') ? '그림 접기' : '그림 펼치기'; });
+      figure.append(bar, div, more);
       code.parentElement.replaceWith(figure);
       drawn.push([div, source]);
     }
@@ -166,9 +178,10 @@ function fit(box) {
   svg.style.maxWidth = 'none';
   svg.style.height = 'auto';
   svg.style.width = width * Math.max(MIN_SCALE, Math.min(1, room / width, 760 / height)) + 'px';
+  box.parentElement.classList.toggle('tall', parseFloat(svg.style.width) * height / width > Math.max(640, innerHeight * 0.85));
 }
 
-// 화면 가득 보는 버튼(네이티브 <dialog>). 전체가 보이게 열고, 확대·축소와 끌기로 살펴본다.
+// 화면 가득 보는 버튼(네이티브 <dialog>). 너비에 맞춰 열고, 전체 맞춤·확대·축소와 끌기로 살펴본다.
 function zoomButton(figure) {
   const make = (text, label, onClick) => {
     const b = document.createElement('button');
@@ -218,7 +231,9 @@ function zoomButton(figure) {
     });
     document.body.append(dialog);
     dialog.showModal();
-    zoom(Math.min(2, whole()));
+    // 본문보다 작아지지 않게 너비에 맞춰 연다. 긴 그림은 위에서부터 내려 읽는다
+    zoom(Math.max(whole(), Math.min(1.3, (view.clientWidth - 24) / width)));
+    view.scrollTop = 0;
   });
 }
 
@@ -245,7 +260,12 @@ function buildToc(root) {
   const summary = document.createElement('summary');
   const here = document.createElement('span'); // 지금 읽는 소제목. 스크롤하면 위에 붙어 따라온다
   summary.append('목차', here);
-  fold.append(summary, ...links());
+  const list = document.createElement('div'); // 본문을 밀지 않고 위에 겹쳐 연다
+  list.append(...links());
+  fold.append(summary, list);
+  let openedAt = 0;
+  summary.addEventListener('click', () => { openedAt = scrollY; }); // toggle 이벤트는 늦게 와서 그사이 스크롤에 닫힌다
+  addEventListener('scroll', () => { if (fold.open && Math.abs(scrollY - openedAt) > 120) fold.open = false; }, { passive: true });
   fold.addEventListener('click', (e) => { if (e.target.closest('a')) fold.open = false; });
   root.before(fold);
 
@@ -277,6 +297,12 @@ menu?.addEventListener('click', () => {
     try { localStorage.setItem('side', closed ? 'closed' : 'open'); } catch {}
   }
   menuState();
+});
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !document.body.classList.contains('side-open')) return;
+  document.body.classList.remove('side-open');
+  menuState();
+  menu.focus();
 });
 narrow.addEventListener('change', menuState);
 menuState();
