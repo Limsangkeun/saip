@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import org.commonmark.Extension;
 import org.commonmark.ext.autolink.AutolinkExtension;
 import org.commonmark.ext.gfm.alerts.AlertsExtension;
@@ -110,23 +109,36 @@ public class MarkdownRenderer {
 		return Math.max(1, Math.round(plain(md).length() / 500f));
 	}
 
-	/** 코드 블록(다이어그램 제외)을 앞에서부터 이어 붙인 max줄(import 줄은 뺀다). 홈의 대표 카드에 쓴다. 없으면 null. */
-	public String firstCode(String md, int max) {
-		List<String> found = new ArrayList<>();
+	/**
+	 * 홈 카드에 보여줄 코드 몇 줄. 이어진 lines줄 가운데 잘리지 않고(width자 이하) 내용이 가장 많은 곳을 고른다. 다이어그램, 빈 줄, import 줄은 뺀다.
+	 * 코드가 없는 글이면 null.
+	 */
+	public String codePeek(String md, int lines, int width) {
+		List<List<String>> windows = new ArrayList<>();
 		parser.parse(md).accept(new AbstractVisitor() {
 			@Override
 			public void visit(FencedCodeBlock block) {
-				if (!block.getInfo().startsWith("mermaid") && !block.getLiteral().isBlank()) {
-					found.add(block.getLiteral());
+				if (block.getInfo().startsWith("mermaid")) {
+					return;
+				}
+				List<String> code = block.getLiteral()
+					.lines()
+					.filter(l -> !l.isBlank() && !l.matches("(import|from|package|using) .*"))
+					.toList();
+				for (int i = 0; i == 0 && !code.isEmpty() || i + lines <= code.size(); i++) {
+					windows.add(code.subList(i, Math.min(code.size(), i + lines)));
 				}
 			}
 		});
-		return found.isEmpty() ? null
-				: String.join("\n\n", found.stream().map(String::strip).toList()).lines()
-					.filter(l -> !l.matches("(import|from|package|using) .*")) // 불러오기 줄은 내용을 알려 주지 못한다
-					.dropWhile(String::isBlank)
-					.limit(max)
-					.collect(Collectors.joining("\n"));
+		return windows.stream()
+			.map(w -> String.join("\n", w).stripIndent())
+			// 같은 점수면 글에서 먼저 나온 쪽
+			.reduce((a, b) -> peekScore(b, width) > peekScore(a, width) ? b : a)
+			.orElse(null);
+	}
+
+	private static int peekScore(String code, int width) {
+		return code.lines().mapToInt(l -> l.length() <= width ? l.strip().length() : 0).sum();
 	}
 
 	/** 본문에서 검색어가 처음 나온 곳의 앞뒤. 평문이라 화면에서는 th:text로 출력한다. */

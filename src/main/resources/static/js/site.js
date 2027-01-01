@@ -95,7 +95,7 @@ export async function enhance(root) {
           noteBkgColor: c('warning-bg'), noteTextColor: c('fg'), noteBorderColor: c('warning'),
           actorBkg: c('tip-bg'), actorBorder: c('accent'), actorTextColor: c('fg'), signalColor: c('muted'), signalTextColor: c('fg'),
         },
-        flowchart: { ...natural, nodeSpacing: 32, rankSpacing: 34, padding: 10 }, sequence: { ...natural, mirrorActors: false, ...(small && { width: 110, actorMargin: 14 }) }, er: natural, state: natural, class: natural,
+        flowchart: { ...natural, nodeSpacing: 32, rankSpacing: 34, padding: 10, subGraphTitleMargin: { top: 6, bottom: 20 } }, sequence: { ...natural, mirrorActors: false, ...(small && { width: 110, actorMargin: 14 }) }, er: natural, state: natural, class: natural,
       });
     };
     setup();
@@ -141,6 +141,10 @@ export async function enhance(root) {
         // 본문 폭에 넣으면 글자가 너무 작아지는 가로 흐름도는 세로로 바꿔 그린다
         const vertical = source.replace(/^(\s*(?:flowchart|graph)\s+)(?:LR|RL)\b/, '$1TD');
         if (width * MIN_SCALE > div.clientWidth && vertical !== source && (await draw(div, vertical)) >= width) await draw(div, source);
+        // 화면보다 긴 세로 흐름도는 가로로 그려서 글자를 읽을 수 있게 들어갈 때만 가로로 둔다
+        const svg = div.querySelector('svg');
+        const flat = source.replace(/^(\s*(?:flowchart|graph)\s+)(?:TD|TB)\b/, '$1LR');
+        if (!small && flat !== source && svg.viewBox.baseVal.height * MIN_SCALE > innerHeight * 0.7 && (await draw(div, flat)) * MIN_SCALE > div.clientWidth) await draw(div, source);
         fit(div);
       }
     };

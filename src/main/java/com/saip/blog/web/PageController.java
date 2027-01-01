@@ -79,8 +79,8 @@ class PageController {
 			recent.addAll(0, big);
 		}
 		model.addAttribute("notes", withSummaries(recent));
-		// 크게 보여주는 세 편의 첫 코드(없으면 null)
-		model.addAttribute("codes", recent.stream().limit(3).map(n -> markdown.firstCode(n.getBodyMd(), n == recent.get(0) ? 10 : 4)).toList());
+		// 크게 보여주는 세 편의 코드 몇 줄(없으면 null)
+		model.addAttribute("codes", recent.stream().limit(3).map(n -> n == recent.get(0) ? markdown.codePeek(n.getBodyMd(), 8, 38) : markdown.codePeek(n.getBodyMd(), 4, 48)).toList());
 		model.addAttribute("made", withSummaries(notes.tree()
 			.stream()
 			.filter(c -> c.getSlug().equals("project"))
@@ -164,8 +164,12 @@ class PageController {
 		List<ListedNote> found = q.isBlank() ? List.of()
 				: notes.search(q)
 					.stream()
-					// 제목에 검색어가 있는 글 먼저, 그 안에서는 최신순(정렬이 안정적이라 원래 순서가 남는다)
-					.sorted(Comparator.comparing(n -> !n.getTitle().toLowerCase(Locale.ROOT).contains(q.strip().toLowerCase(Locale.ROOT))))
+					// 제목, 부제, 본문에 나온 글 순서. 그 안에서는 최신순(정렬이 안정적이라 원래 순서가 남는다)
+					.sorted(Comparator.comparingInt(n -> {
+						String word = q.strip().toLowerCase(Locale.ROOT);
+						return new Titles().main(n.getTitle()).toLowerCase(Locale.ROOT).contains(word) ? 0
+								: n.getTitle().toLowerCase(Locale.ROOT).contains(word) ? 1 : 2;
+					}))
 					.map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120), markdown.excerpt(n.getBodyMd(), q),
 							markdown.minutes(n.getBodyMd())))
 					.toList();

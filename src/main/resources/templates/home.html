@@ -5,7 +5,7 @@
 <main class="main">
   <div class="intro">
     <h1>만들다가 막힌 것들</h1>
-    <p>이것저것 만들면서 적은 노트입니다. <a th:href="@{/about}">소개</a></p>
+    <p>에러 메시지, 설정하다 틀린 것, 나중에 또 찾아볼 것을 적어 둡니다. <a th:href="@{/about}">소개</a></p>
   </div>
   <!-- 사이드바가 숨는 좁은 화면에서만 보인다 -->
   <nav class="topics" aria-label="주제 바로가기" th:unless="${#lists.isEmpty(tree)}">
@@ -13,7 +13,7 @@
   </nav>
   <th:block th:unless="${#lists.isEmpty(notes)}">
     <a class="lead" th:with="h=${notes[0]},n=${notes[0].note},leadCode=${codes[0]}" th:classappend="${leadCode} ? 'has-code'" th:href="@{/notes/{slug}(slug=${n.slug})}">
-      <!-- 이 글에 실제로 나오는 첫 코드. 코드가 없는 글이면 주제 기호 -->
+      <!-- 이 글에 실제로 나오는 코드. 코드가 없는 글이면 주제 기호 -->
       <code class="lead-code" aria-hidden="true" th:if="${leadCode}" th:text="${leadCode}">docker ps</code>
       <svg class="lead-icon" aria-hidden="true" th:unless="${leadCode}" th:with="icon=${@topics.icon(n.category.slug)}"><use th:href="|#${icon}|"/></svg>
       <span class="lead-meta" th:text="${'새 글 · ' + @topics.label(n.category.name) + ' · ' + @dates.day(n.createdAt)}">새 글 · 배포 · 2026-10-24</span>
@@ -57,8 +57,6 @@
         </svg>
         <strong th:text="${#strings.substringBefore(t, ' 프로젝트: ')}">앱</strong>
         <span th:text="${#strings.substringAfter(t, ' 프로젝트: ')}">소개</span>
-        <p th:text="${h.summary}">요약</p>
-        <em>만든 과정 읽기</em>
       </a>
     </div>
   </section>

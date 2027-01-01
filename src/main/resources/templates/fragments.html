@@ -10,6 +10,7 @@
       <p class="summary" th:classappend="${sub} ? 'sub'" th:unless="${h.excerpt}" th:text="${sub ?: h.summary}">요약</p>
       <!-- 주제 화면에서만 보인다: 부제 아래 본문 요약 -->
       <p class="summary detail" th:if="${sub != null and h.excerpt == null}" th:text="${h.summary}">요약</p>
+      <p class="summary sub" th:if="${sub != null and h.excerpt != null}" th:text="${sub}">부제</p>
       <p class="summary excerpt" th:if="${h.excerpt}">[[${h.excerpt.before}]]<mark th:text="${h.excerpt.match}">말</mark>[[${h.excerpt.after}]]</p>
     </div>
     <p class="post-meta">

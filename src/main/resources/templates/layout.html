@@ -45,7 +45,7 @@
 </svg>
 <header class="topbar">
   <button class="icon-btn menu" type="button" aria-label="주제 목록 접기·펴기" aria-controls="side" title="주제 목록 접기·펴기">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h10"/><path class="close" d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
   <a class="brand" th:href="@{/}">saip<span class="brand-dot">.</span><span class="brand-sub">학습 노트</span></a>
   <form class="search" th:action="@{/search}" method="get" role="search">
@@ -72,8 +72,10 @@
       <summary class="cat"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(cat.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg><span class="cat-name" th:title="${cat.name}" th:text="${@topics.label(cat.name)}">배포</span><span class="count" th:text="${#lists.size(cat.notes)}">3</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
       <a class="all" th:href="@{/topics/{slug}(slug=${cat.slug})}"
          th:classappend="${topic != null and topic.slug == cat.slug} ? 'on'">이 주제 모아 보기</a>
-      <a th:each="n : ${cat.notes}" th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${@titles.main(n.title)}"
+      <!-- 긴 주제는 최근 글과 지금 보는 글만 -->
+      <a th:each="n,i : ${cat.notes}" th:if="${i.size <= 8 or i.index < 6 or (note != null and note.slug == n.slug)}" th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${@titles.main(n.title)}"
          th:title="${n.title}" th:classappend="${note != null and note.slug == n.slug} ? 'on'">Docker</a>
+      <a class="all" th:if="${#lists.size(cat.notes) > 8}" th:href="@{/topics/{slug}(slug=${cat.slug})}">모두 보기</a>
     </details>
     <p class="empty" th:if="${tree != null and #lists.isEmpty(tree)}">아직 노트가 없습니다.</p>
   </nav>

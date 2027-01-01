@@ -4,7 +4,7 @@
 <body>
 <main class="main">
   <h1 th:text="${q.isBlank()} ? '검색' : ${'“' + q + '” 검색 결과'}">검색 결과</h1>
-  <p class="meta" th:unless="${#lists.isEmpty(notes)}" th:text="|글 ${#lists.size(notes)}편, 제목에 나온 글 먼저|">글 3편</p>
+  <p class="meta" th:unless="${#lists.isEmpty(notes)}" th:text="|글 ${#lists.size(notes)}편, 제목에 나온 글부터|">글 3편</p>
   <ul th:unless="${#lists.isEmpty(notes)}" th:replace="~{fragments :: posts(${notes})}"></ul>
   <p class="empty" th:if="${#lists.isEmpty(notes)}"
      th:text="${q.isBlank()} ? '위 검색창에 찾을 말을 입력해 주세요.' : '찾는 노트가 없습니다. 더 짧은 말로 다시 찾아보세요.'">찾는 노트가 없습니다.</p>
