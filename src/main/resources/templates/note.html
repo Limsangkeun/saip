@@ -18,6 +18,16 @@
    "mainEntityOfPage":[[${canonical}]]}
   </script>
 
+  <nav class="related" aria-labelledby="related-title" th:unless="${#lists.isEmpty(related)}">
+    <h2 id="related-title">이어서 읽기</h2>
+    <ul class="list">
+      <li th:each="n : ${related}">
+        <a th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${n.title}">Docker</a>
+        <span class="meta" th:text="${n.category.name}">배포</span>
+      </li>
+    </ul>
+  </nav>
+
   <section id="comments" class="comments">
     <h2 th:text="${'댓글 ' + #lists.size(comments)}">댓글 0</h2>
     <p class="form-error" role="alert" th:if="${commentError}" th:text="${commentError}">오류</p>

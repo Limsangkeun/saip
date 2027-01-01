@@ -55,9 +55,13 @@ class PageController {
 		return notes.tree();
 	}
 
+	record HomeNote(Note note, String summary) {
+	}
+
 	@GetMapping("/")
 	String home(Model model, HttpServletRequest request) {
-		model.addAttribute("notes", notes.recent(20));
+		model.addAttribute("notes",
+				notes.recent(20).stream().map(n -> new HomeNote(n, markdown.summary(n.getBodyMd(), 120))).toList());
 		model.addAttribute("canonical", homeUrl());
 		model.addAttribute("description", SITE_DESCRIPTION);
 		showAds(model, request);
@@ -71,6 +75,7 @@ class PageController {
 		model.addAttribute("html", markdown.render(note.getBodyMd()));
 		model.addAttribute("description", markdown.summary(note.getBodyMd(), 150));
 		model.addAttribute("canonical", noteUrl(note));
+		model.addAttribute("related", notes.related(note, 4));
 		model.addAttribute("comments", comments.forNote(note));
 		// 템플릿이 수정·삭제 버튼을 보여줄지 정할 때 쓴다. 실제 권한 검사는 CommentService가 한다.
 		model.addAttribute("viewerSub", auth != null && auth.getPrincipal() instanceof OidcUser u ? u.getSubject() : null);

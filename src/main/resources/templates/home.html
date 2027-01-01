@@ -4,9 +4,10 @@
 <body>
 <main class="main">
   <h1>최근 글</h1>
-  <ul class="list">
-    <li th:each="n : ${notes}">
+  <ul class="list posts">
+    <li th:each="h : ${notes}" th:with="n=${h.note}">
       <a th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${n.title}">Docker</a>
+      <p class="summary" th:text="${h.summary}">요약</p>
       <span class="meta" th:text="${n.category.name + ' · ' + @dates.day(n.createdAt)}">배포 · 2026-10-24</span>
     </li>
   </ul>

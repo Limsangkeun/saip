@@ -83,7 +83,9 @@ public class MarkdownRenderer {
 	 * 단어 경계에서 자르고 …를 붙인다.
 	 */
 	public String summary(String md, int max) {
-		String plain = text.render(parse(md)).replaceAll("\\s+", " ").strip();
+		// "한눈에 보기" 같은 소제목은 요약에 도움이 안 되므로 뺀다. 소제목뿐인 글은 그대로 쓴다.
+		String body = md.replaceAll("(?m)^#{1,6}\\s.*$", "");
+		String plain = text.render(parse(body.isBlank() ? md : body)).replaceAll("\\s+", " ").strip();
 		if (plain.length() <= max) {
 			return plain;
 		}

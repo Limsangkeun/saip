@@ -1,5 +1,7 @@
 package com.saip.blog.note;
 
+import java.time.Duration;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.data.domain.Limit;
@@ -65,6 +67,17 @@ public class NoteService {
 
 	public List<Note> recent(int limit) {
 		return notes.findAllByOrderByCreatedAtDescIdDesc(Limit.of(limit));
+	}
+
+	/** 글 아래 "이어서 읽기". 같은 주제를 먼저, 그 안에서는 작성 시점이 가까운 순서(이어서 쓴 글일 때가 많다). */
+	public List<Note> related(Note note, int limit) {
+		return tree().stream()
+			.flatMap(c -> c.getNotes().stream())
+			.filter(n -> !n.getId().equals(note.getId()))
+			.sorted(Comparator.comparing((Note n) -> !n.getCategory().getId().equals(note.getCategory().getId()))
+				.thenComparing(n -> Duration.between(n.getCreatedAt(), note.getCreatedAt()).abs()))
+			.limit(limit)
+			.toList();
 	}
 
 	public List<Note> search(String q) {

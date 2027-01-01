@@ -80,7 +80,7 @@ class PageControllerTest {
 		notes.create("멀티스테이지 빌드", "deploy", "배포", "# 제목\n\n**빌드**와 실행 단계를 나눈다.");
 
 		mvc.perform(get("/notes/{slug}", "멀티스테이지-빌드"))
-			.andExpect(content().string(containsString("<meta name=\"description\" content=\"제목 빌드와 실행 단계를 나눈다.\">")))
+			.andExpect(content().string(containsString("<meta name=\"description\" content=\"빌드와 실행 단계를 나눈다.\">")))
 			.andExpect(content().string(containsString("<meta property=\"og:title\" content=\"멀티스테이지 빌드\">")))
 			.andExpect(content().string(containsString(
 					"<link rel=\"canonical\" href=\"http://localhost/notes/%EB%A9%80%ED%8B%B0%EC%8A%A4%ED%85%8C%EC%9D%B4%EC%A7%80-%EB%B9%8C%EB%93%9C\">")));
@@ -151,6 +151,25 @@ class PageControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("개인정보 보호책임자")));
 		mvc.perform(get("/")).andExpect(content().string(containsString("<a href=\"/privacy\">개인정보처리방침</a>")));
+	}
+
+	@Test
+	void homeShowsSummaries() throws Exception {
+		notes.create("Docker", "deploy", "배포", "## 한눈에 보기\n\n이미지와 컨테이너의 차이.");
+		mvc.perform(get("/")).andExpect(content().string(containsString("<p class=\"summary\">이미지와 컨테이너의 차이.</p>")));
+	}
+
+	@Test
+	void notePageLinksRelatedNotesSameCategoryFirst() throws Exception {
+		notes.create("JPA", "db", "DB", "본문");
+		notes.create("Docker", "deploy", "배포", "본문");
+		notes.create("Caddy", "deploy", "배포", "본문");
+
+		String html = mvc.perform(get("/notes/docker")).andReturn().getResponse().getContentAsString();
+		String related = html.substring(html.indexOf("이어서 읽기"), html.indexOf("id=\"comments\""));
+		org.junit.jupiter.api.Assertions.assertTrue(related.contains("/notes/caddy"), related);
+		org.junit.jupiter.api.Assertions.assertTrue(related.indexOf("/notes/caddy") < related.indexOf("/notes/jpa"), related);
+		org.junit.jupiter.api.Assertions.assertFalse(related.contains("/notes/docker"), related);
 	}
 
 	@Test
