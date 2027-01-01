@@ -3,8 +3,10 @@
 <head><title>관리 · saip</title></head>
 <body>
 <main class="main">
-  <h1>노트 관리</h1>
-  <p><a class="btn" th:href="@{/admin/notes/new}">새 노트</a> <a class="btn" th:href="@{/admin/comments}">댓글 관리</a> <a class="btn" th:href="@{/admin/categories}">주제 관리</a></p>
+  <div class="admin-head">
+    <h1>노트 관리</h1>
+    <nav aria-label="관리 메뉴"><a class="btn" th:href="@{/admin/notes/new}">새 노트</a> <a class="btn" th:href="@{/admin/comments}">댓글 관리</a> <a class="btn" th:href="@{/admin/categories}">주제 관리</a></nav>
+  </div>
   <form class="admin-search" th:action="@{/admin}" method="get" role="search">
     <input type="search" name="q" placeholder="제목·본문 검색" aria-label="노트 관리 검색" th:value="${param.q}">
   </form>

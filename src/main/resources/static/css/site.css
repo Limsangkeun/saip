@@ -101,6 +101,10 @@ button.link.danger { color: var(--caution); }
 /* 칸 자체를 flex로 만들면 표의 칸이 아니게 되어, 제목이 두 줄인 행에서 높이와 밑줄이 어긋난다 */
 .row-actions { white-space: nowrap; }
 .row-actions form { display: inline-block; margin-left: 12px; }
+.admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 20px; }
+.admin-head.admin-head h1 { margin: 0; }
+.admin-head nav { display: flex; gap: 4px; }
+@media (max-width: 420px) { .admin-head.admin-head h1 { font-size: 24px; } .admin-head .btn { padding-inline: 10px; } }
 .admin-search input { width: 100%; max-width: 360px; margin-bottom: 12px; box-sizing: border-box; }
 @media (max-width: 860px) { .account .who { display: none; } }
 .admin-table { width: 100%; border-collapse: collapse; font-size: 15px; }
