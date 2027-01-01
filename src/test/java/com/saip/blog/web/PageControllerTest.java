@@ -264,11 +264,10 @@ class PageControllerTest {
 	}
 
 	@Test
-	void homeLeadShowsFirstCodeEscapedAndTopicCards() throws Exception {
+	void homeLeadShowsFirstCodeEscaped() throws Exception {
 		notes.create("Compose", "deploy", "배포 (Docker)", "```mermaid\nflowchart LR\n```\n\n```sh\ndocker run <image>\n```");
 		mvc.perform(get("/"))
 			.andExpect(content().string(containsString("aria-hidden=\"true\">docker run &lt;image&gt;</code>")))
-			.andExpect(content().string(containsString("주제별로 읽기")))
 			.andExpect(content().string(containsString("title=\"배포 (Docker)\">배포</span>")));
 	}
 
@@ -279,6 +278,15 @@ class PageControllerTest {
 		mvc.perform(get("/about")).andExpect(content().string(containsString("/topics/brand-new")));
 		notes.delete(note.getSlug());
 		mvc.perform(get("/about")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("/topics/brand-new"))));
+	}
+
+	@Test
+	void searchPutsTitleMatchesFirst() throws Exception {
+		notes.create("고래 이야기", "deploy", "배포", "본문");
+		notes.create("다른 제목", "deploy", "배포", "본문에 고래가 나온다");
+		String html = mvc.perform(get("/search").param("q", "고래")).andReturn().getResponse().getContentAsString();
+		String list = html.substring(html.indexOf("class=\"posts\""));
+		org.junit.jupiter.api.Assertions.assertTrue(list.indexOf("고래 이야기") < list.indexOf("다른 제목"));
 	}
 
 }

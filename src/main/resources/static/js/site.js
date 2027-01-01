@@ -95,7 +95,7 @@ export async function enhance(root) {
           noteBkgColor: c('warning-bg'), noteTextColor: c('fg'), noteBorderColor: c('warning'),
           actorBkg: c('tip-bg'), actorBorder: c('accent'), actorTextColor: c('fg'), signalColor: c('muted'), signalTextColor: c('fg'),
         },
-        flowchart: { ...natural, nodeSpacing: 32, rankSpacing: 34, padding: 10 }, sequence: natural, er: natural, state: natural, class: natural,
+        flowchart: { ...natural, nodeSpacing: 32, rankSpacing: 34, padding: 10 }, sequence: { ...natural, mirrorActors: false, ...(small && { width: 110, actorMargin: 14 }) }, er: natural, state: natural, class: natural,
       });
     };
     setup();
@@ -166,7 +166,8 @@ function keepWords(node, pattern) {
 }
 
 // 그림은 본문 폭과 화면 높이에 맞춰 줄이되, 글자를 읽을 수 있는 이 배율 아래로는 줄이지 않고 가로 스크롤한다
-const MIN_SCALE = matchMedia('(max-width: 600px)').matches ? 0.65 : 0.75;
+const small = matchMedia('(max-width: 600px)').matches;
+const MIN_SCALE = small ? 0.65 : 0.75;
 const svgWidth = (box) => box.querySelector('svg')?.viewBox.baseVal.width ?? 0;
 function fit(box) {
   const svg = box.querySelector('svg');

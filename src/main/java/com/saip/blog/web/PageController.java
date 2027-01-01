@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
@@ -62,10 +63,6 @@ class PageController {
 	record ListedNote(Note note, String summary, MarkdownRenderer.Excerpt excerpt, int minutes) {
 	}
 
-	/** 홈의 주제 카드 하나: 주제와, 홈 위쪽에 이미 나온 글을 뺀 글들 */
-	record TopicCard(Category topic, List<Note> notes) {
-	}
-
 	private List<ListedNote> withSummaries(List<Note> list) {
 		return list.stream().map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120), null, markdown.minutes(n.getBodyMd())))
 			.toList();
@@ -83,12 +80,7 @@ class PageController {
 		}
 		model.addAttribute("notes", withSummaries(recent));
 		// 크게 보여주는 세 편의 첫 코드(없으면 null)
-		model.addAttribute("codes", recent.stream().limit(3).map(n -> markdown.firstCode(n.getBodyMd(), 10)).toList());
-		Set<Long> shown = recent.stream().map(Note::getId).collect(Collectors.toSet());
-		model.addAttribute("topicCards", notes.tree().stream().map(c -> {
-			List<Note> rest = c.getNotes().stream().filter(n -> !shown.contains(n.getId())).toList();
-			return new TopicCard(c, rest.isEmpty() ? c.getNotes() : rest);
-		}).toList());
+		model.addAttribute("codes", recent.stream().limit(3).map(n -> markdown.firstCode(n.getBodyMd(), n == recent.get(0) ? 10 : 4)).toList());
 		model.addAttribute("made", withSummaries(notes.tree()
 			.stream()
 			.filter(c -> c.getSlug().equals("project"))
@@ -172,6 +164,8 @@ class PageController {
 		List<ListedNote> found = q.isBlank() ? List.of()
 				: notes.search(q)
 					.stream()
+					// 제목에 검색어가 있는 글 먼저, 그 안에서는 최신순(정렬이 안정적이라 원래 순서가 남는다)
+					.sorted(Comparator.comparing(n -> !n.getTitle().toLowerCase(Locale.ROOT).contains(q.strip().toLowerCase(Locale.ROOT))))
 					.map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120), markdown.excerpt(n.getBodyMd(), q),
 							markdown.minutes(n.getBodyMd())))
 					.toList();
