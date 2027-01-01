@@ -30,6 +30,10 @@ interface NoteRepository extends JpaRepository<Note, Long> {
 	@Query("delete from Note n where n.slug = :slug")
 	int deleteBySlug(String slug);
 
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("update Note n set n.category = :to where n.category = :from")
+	int moveAll(Category from, Category to);
+
 	@Query("""
 			select n from Note n
 			where lower(n.title) like :pattern escape '\\' or lower(n.bodyMd) like :pattern escape '\\'

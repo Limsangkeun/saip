@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main}, ~{})}">
+<head><title>주제 관리 · saip</title></head>
+<body>
+<main class="main wide">
+  <h1>주제 관리</h1>
+  <p class="meta"><a th:href="@{/admin}">노트 관리로</a></p>
+  <p class="form-error" role="alert" th:if="${error}" th:text="${error}">오류</p>
+  <p class="form-done" role="status" th:if="${message}" th:text="${message}">완료</p>
+
+  <form class="category-new" method="post" th:action="@{/admin/categories}">
+    <input name="name" maxlength="50" required placeholder="이름 (예: 웹 보안)" aria-label="새 주제 이름">
+    <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="slug (예: web-security)" aria-label="새 주제 slug"
+           title="영문 소문자, 숫자, 하이픈">
+    <button type="submit" class="btn">새 주제</button>
+  </form>
+
+  <ul class="category-list">
+    <li th:each="c : ${categories}">
+      <form class="category-form" method="post" th:action="@{/admin/categories/{id}(id=${c.id})}">
+        <input name="name" maxlength="50" required th:value="${c.name}" th:aria-label="|${c.name} 이름|">
+        <button type="submit" class="btn">이름 변경</button>
+      </form>
+      <span class="meta category-info" th:text="|${c.slug} · ${#lists.size(c.notes)}편|">deploy · 3편</span>
+      <form class="category-form" method="post" th:if="${#lists.size(categories) > 1}"
+            th:action="@{/admin/categories/{id}/merge(id=${c.id})}"
+            th:data-confirm="|'${c.name}'의 노트 ${#lists.size(c.notes)}편을 선택한 주제로 옮기고 '${c.name}' 주제를 지울까요? 되돌릴 수 없습니다.|">
+        <select name="into" required th:aria-label="|${c.name}을(를) 합칠 주제|">
+          <option value="">합칠 주제 선택</option>
+          <option th:each="t : ${categories}" th:if="${t.id != c.id}" th:value="${t.id}" th:text="${t.name}">보안</option>
+        </select>
+        <button type="submit" class="btn">합치기</button>
+      </form>
+      <form method="post" th:if="${#lists.isEmpty(c.notes)}" th:action="@{/admin/categories/{id}/delete(id=${c.id})}"
+            th:data-confirm="|'${c.name}' 주제를 삭제할까요?|">
+        <button type="submit" class="link danger">삭제</button>
+      </form>
+    </li>
+  </ul>
+  <p class="empty" th:if="${#lists.isEmpty(categories)}">아직 주제가 없습니다.</p>
+  <script type="module" th:src="@{/js/admin.js}"></script>
+</main>
+</body>
+</html>

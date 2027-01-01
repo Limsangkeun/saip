@@ -14,7 +14,7 @@
                             placeholder="예: deploy"></label>
       <label>새 주제 이름 <input name="categoryName" th:value="${form.categoryName}" placeholder="새 주제일 때만"></label>
       <datalist id="categories">
-        <option th:each="c : ${tree}" th:value="${c.slug}" th:text="${c.name}">배포</option>
+        <option th:each="c : ${categories}" th:value="${c.slug}" th:text="${c.name}">배포</option>
       </datalist>
     </div>
     <div class="editor-panes">

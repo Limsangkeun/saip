@@ -3,6 +3,7 @@ package com.saip.blog.admin;
 import com.saip.blog.comment.CommentService;
 import com.saip.blog.markdown.MarkdownRenderer;
 import com.saip.blog.note.Category;
+import com.saip.blog.note.CategoryService;
 import com.saip.blog.note.DuplicateSlugException;
 import com.saip.blog.note.LineDiff;
 import com.saip.blog.note.Note;
@@ -39,10 +40,14 @@ class AdminController {
 
 	private final CommentService comments;
 
-	AdminController(NoteService notes, MarkdownRenderer markdown, CommentService comments) {
+	private final CategoryService categories;
+
+	AdminController(NoteService notes, MarkdownRenderer markdown, CommentService comments,
+			CategoryService categories) {
 		this.notes = notes;
 		this.markdown = markdown;
 		this.comments = comments;
+		this.categories = categories;
 	}
 
 	record NoteForm(String title, String categorySlug, String categoryName, String body) {
@@ -63,6 +68,7 @@ class AdminController {
 
 	@GetMapping("/notes/new")
 	String newNote(Model model) {
+		model.addAttribute("categories", categories.all());
 		model.addAttribute("form", new NoteForm("", "", "", ""));
 		return "admin/edit";
 	}
@@ -70,6 +76,7 @@ class AdminController {
 	@GetMapping("/notes/{slug}/edit")
 	String edit(@PathVariable String slug, Model model) {
 		Note n = notes.get(slug);
+		model.addAttribute("categories", categories.all());
 		model.addAttribute("slug", slug);
 		model.addAttribute("form",
 				new NoteForm(n.getTitle(), n.getCategory().getSlug(), n.getCategory().getName(), n.getBodyMd()));
@@ -168,6 +175,7 @@ class AdminController {
 			HttpServletResponse response) {
 		response.setStatus(HttpStatus.BAD_REQUEST.value());
 		model.addAttribute("tree", notes.tree());
+		model.addAttribute("categories", categories.all());
 		model.addAttribute("slug", slug);
 		model.addAttribute("form", form);
 		model.addAttribute("error", e.getMessage());

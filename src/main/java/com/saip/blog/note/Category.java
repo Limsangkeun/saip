@@ -36,6 +36,10 @@ public class Category {
 		this.createdAt = Instant.now();
 	}
 
+	void rename(String name) {
+		this.name = name;
+	}
+
 	public Long getId() {
 		return id;
 	}
