@@ -11,7 +11,7 @@
       <p class="summary excerpt" th:if="${h.excerpt}">[[${h.excerpt.before}]]<mark th:text="${h.excerpt.match}">말</mark>[[${h.excerpt.after}]]</p>
     </div>
     <p class="post-meta">
-      <a th:classappend="${@topics.icon(n.category.slug)}" th:href="@{/topics/{slug}(slug=${n.category.slug})}" th:text="${n.category.name}">배포</a>
+      <a th:classappend="${@topics.icon(n.category.slug)}" th:href="@{/topics/{slug}(slug=${n.category.slug})}" th:text="${@topics.label(n.category.name)}">배포</a>
       <time th:datetime="${@dates.day(n.createdAt)}" th:text="${@dates.day(n.createdAt)}">2026-10-24</time>
     </p>
   </li>

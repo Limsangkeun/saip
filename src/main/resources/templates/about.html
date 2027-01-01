@@ -11,12 +11,9 @@
         교과서 요약이 아니라, 왜 그 선택을 했고 어디서 막혔는지를 남깁니다.</p>
 
       <h2>다루는 주제</h2>
-      <ul>
-        <li>Java·Spring 백엔드</li>
-        <li>배포와 운영 (Lightsail, Docker, Caddy, GitHub Actions)</li>
-        <li>웹 보안 (CSRF, XSS, OAuth2)</li>
-        <li>AI를 활용한 개발과 자동화</li>
-        <li>직접 만든 앱과 서비스 기록</li>
+      <ul class="about-topics">
+        <li th:each="c : ${tree}"><a th:href="@{/topics/{slug}(slug=${c.slug})}"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(c.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg>[[${c.name}]]</a>
+          <span th:if="${@topics.intro(c.slug)}" th:text="${@topics.intro(c.slug)}">소개</span></li>
       </ul>
 
       <h2>글을 쓰는 방식</h2>

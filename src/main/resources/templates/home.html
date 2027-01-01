@@ -12,8 +12,10 @@
     <a th:each="c : ${tree}" th:href="@{/topics/{slug}(slug=${c.slug})}"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(c.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg>[[${c.name}]] <span th:text="${#lists.size(c.notes)}">3</span></a>
   </nav>
   <th:block th:unless="${#lists.isEmpty(notes)}">
-    <a class="lead" th:with="h=${notes[0]},n=${notes[0].note}" th:href="@{/notes/{slug}(slug=${n.slug})}">
-      <svg class="lead-icon" aria-hidden="true" th:with="icon=${@topics.icon(n.category.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg>
+    <a class="lead" th:classappend="${leadCode} ? 'has-code'" th:with="h=${notes[0]},n=${notes[0].note}" th:href="@{/notes/{slug}(slug=${n.slug})}">
+      <!-- 이 글에 실제로 나오는 첫 코드. 코드가 없는 글이면 주제 기호 -->
+      <code class="lead-code" aria-hidden="true" th:if="${leadCode}" th:text="${leadCode}">docker ps</code>
+      <svg class="lead-icon" aria-hidden="true" th:unless="${leadCode}" th:with="icon=${@topics.icon(n.category.slug)}"><use th:href="|#${icon}|"/></svg>
       <span class="lead-meta" th:text="${'새 글 · ' + n.category.name + ' · ' + @dates.day(n.createdAt)}">새 글 · 배포 · 2026-10-24</span>
       <strong th:text="${@titles.main(n.title)}">Docker</strong>
       <span class="lead-sub" th:if="${@titles.sub(n.title)}" th:text="${@titles.sub(n.title)}">부제</span>
@@ -25,6 +27,18 @@
       <p class="more"><a class="btn" th:href="@{/notes}">전체 글 보기</a></p>
     </th:block>
   </th:block>
+  <section class="by-topic" aria-labelledby="by-topic" th:unless="${#lists.isEmpty(tree)}">
+    <h2 class="list-title" id="by-topic">주제별로 읽기</h2>
+    <div class="topic-grid">
+      <div class="topic-card" th:each="c : ${tree}" th:classappend="${@topics.icon(c.slug)}">
+        <h3><a th:href="@{/topics/{slug}(slug=${c.slug})}"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(c.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg>[[${@topics.label(c.name)}]]</a> <span th:text="|${#lists.size(c.notes)}편|">3편</span></h3>
+        <p th:if="${@topics.intro(c.slug)}" th:text="${@topics.intro(c.slug)}">소개</p>
+        <ul>
+          <li th:each="n,i : ${c.notes}" th:if="${i.index < 3}"><a th:href="@{/notes/{slug}(slug=${n.slug})}" th:title="${n.title}" th:text="${@titles.main(n.title)}">Docker</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
   <p class="empty" th:if="${#lists.isEmpty(notes)}">아직 노트가 없습니다. Claude Code에서 <code>/blog</code>로 첫 노트를 올려보세요.</p>
 </main>
 </body>

@@ -24,7 +24,7 @@ public class Category {
 	private Instant createdAt;
 
 	@OneToMany(mappedBy = "category")
-	@OrderBy("title")
+	@OrderBy("createdAt desc, id desc")
 	private List<Note> notes = new ArrayList<>();
 
 	protected Category() {

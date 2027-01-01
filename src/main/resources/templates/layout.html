@@ -68,7 +68,7 @@
     <a class="all-notes" th:href="@{/notes}" th:classappend="${everything} ? 'on'">전체 글</a>
     <details th:each="cat : ${tree}"
              th:open="${(note != null and note.category.slug == cat.slug) or (topic != null and topic.slug == cat.slug)}">
-      <summary class="cat"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(cat.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg><span class="cat-name" th:text="${cat.name}">배포</span><span class="count" th:text="${#lists.size(cat.notes)}">3</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+      <summary class="cat"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(cat.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg><span class="cat-name" th:title="${cat.name}" th:text="${@topics.label(cat.name)}">배포</span><span class="count" th:text="${#lists.size(cat.notes)}">3</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
       <a class="all" th:href="@{/topics/{slug}(slug=${cat.slug})}"
          th:classappend="${topic != null and topic.slug == cat.slug} ? 'on'">이 주제 모아 보기</a>
       <a th:each="n : ${cat.notes}" th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${@titles.main(n.title)}"

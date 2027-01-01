@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.commonmark.Extension;
 import org.commonmark.ext.autolink.AutolinkExtension;
 import org.commonmark.ext.gfm.alerts.AlertsExtension;
@@ -12,6 +13,8 @@ import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.ext.heading.anchor.HeadingAnchorExtension;
 import org.commonmark.ext.task.list.items.TaskListItemsExtension;
 import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.Code;
+import org.commonmark.node.FencedCodeBlock;
 import org.commonmark.node.Node;
 import org.commonmark.node.StrongEmphasis;
 import org.commonmark.node.Text;
@@ -85,18 +88,58 @@ public class MarkdownRenderer {
 		}
 	}
 
+	/** 마크다운을 벗긴 한 줄 평문. 기본 렌더러는 인라인 코드에 따옴표를 붙이므로 먼저 글자로 바꾼다. */
+	private String plain(String md) {
+		Node doc = parse(md);
+		List<Code> codes = new ArrayList<>();
+		doc.accept(new AbstractVisitor() {
+			@Override
+			public void visit(Code code) {
+				codes.add(code);
+			}
+		});
+		for (Code code : codes) {
+			code.insertBefore(new Text(code.getLiteral()));
+			code.unlink();
+		}
+		return text.render(doc).replaceAll("\\s+", " ").strip();
+	}
+
+	/** 읽는 데 걸리는 대략의 분. 한글 1분 500자로 어림한다. */
+	public int minutes(String md) {
+		return Math.max(1, Math.round(plain(md).length() / 500f));
+	}
+
+	/** 첫 코드 블록(다이어그램 제외)의 앞 max줄. 홈의 대표 카드에 쓴다. 없으면 null. */
+	public String firstCode(String md, int max) {
+		List<String> found = new ArrayList<>();
+		parser.parse(md).accept(new AbstractVisitor() {
+			@Override
+			public void visit(FencedCodeBlock block) {
+				if (!block.getInfo().startsWith("mermaid") && !block.getLiteral().isBlank()) {
+					found.add(block.getLiteral());
+				}
+			}
+		});
+		return found.isEmpty() ? null : found.get(0).strip().lines().limit(max).collect(Collectors.joining("\n"));
+	}
+
 	/** 본문에서 검색어가 처음 나온 곳의 앞뒤. 평문이라 화면에서는 th:text로 출력한다. */
 	public record Excerpt(String before, String match, String after) {
 	}
 
 	/** 검색어가 본문 평문에 없으면(제목만 일치, 마크다운 기호만 일치) null. */
 	public Excerpt excerpt(String md, String q) {
-		String plain = text.render(parse(md)).replaceAll("\\s+", " ").strip();
+		String plain = plain(md);
 		Matcher m = Pattern.compile(Pattern.quote(q.strip()), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(plain);
 		if (q.isBlank() || !m.find()) {
 			return null;
 		}
 		int from = Math.max(0, m.start() - 30);
+		if (from > 0) { // 단어 중간에서 시작하지 않게 다음 어절로 옮긴다
+			int space = plain.indexOf(' ', from);
+			from = space >= 0 && space < m.start() ? space + 1 : from;
+		}
 		int to = Math.min(plain.length(), m.end() + 70);
 		return new Excerpt((from > 0 ? "…" : "") + plain.substring(from, m.start()), m.group(),
 				plain.substring(m.end(), to) + (to < plain.length() ? "…" : ""));
@@ -109,7 +152,7 @@ public class MarkdownRenderer {
 	public String summary(String md, int max) {
 		// "한눈에 보기" 같은 소제목은 요약에 도움이 안 되므로 뺀다. 소제목뿐인 글은 그대로 쓴다.
 		String body = md.replaceAll("(?m)^#{1,6}\\s.*$", "");
-		String plain = text.render(parse(body.isBlank() ? md : body)).replaceAll("\\s+", " ").strip();
+		String plain = plain(body.isBlank() ? md : body);
 		if (plain.length() <= max) {
 			return plain;
 		}

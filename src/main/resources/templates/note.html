@@ -8,7 +8,7 @@
   <article>
     <p class="eyebrow"><a th:classappend="${@topics.icon(note.category.slug)}" th:href="@{/topics/{slug}(slug=${note.category.slug})}"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(note.category.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg>[[${note.category.name}]]</a></p>
     <h1 th:with="sub=${@titles.sub(note.title)}">[[${@titles.main(note.title)}]]<th:block th:if="${sub}"> <span class="h1-sub" th:text="${sub}">부제</span></th:block></h1>
-    <p class="meta" th:text="${'마지막 수정 ' + @dates.day(note.updatedAt)}">마지막 수정 2026-10-24</p>
+    <p class="meta" th:text="|마지막 수정 ${@dates.day(note.updatedAt)} · 읽는 데 약 ${minutes}분|">마지막 수정 2026-10-24</p>
     <div class="markdown" th:utext="${html}">본문</div>
   </article>
   <!-- 검색 엔진용 구조화 데이터. 실행되는 스크립트가 아니라 CSP와 상관없다. 문자열은 Thymeleaf가 JSON으로 이스케이프한다. -->
@@ -21,12 +21,7 @@
 
   <nav class="related" aria-labelledby="related-title" th:unless="${#lists.isEmpty(related)}">
     <h2 id="related-title">이어서 읽기</h2>
-    <ul class="list">
-      <li th:each="n : ${related}">
-        <a th:href="@{/notes/{slug}(slug=${n.slug})}" th:title="${n.title}" th:text="${@titles.main(n.title)}">Docker</a>
-        <span class="meta" th:text="${n.category.name}">배포</span>
-      </li>
-    </ul>
+    <ul th:replace="~{fragments :: posts(${related})}"></ul>
   </nav>
 
   <section id="comments" class="comments">

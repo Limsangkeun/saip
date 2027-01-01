@@ -58,7 +58,7 @@ export async function enhance(root) {
         startOnLoad: false, theme: 'base', securityLevel: 'strict',
         fontFamily: getComputedStyle(document.body).fontFamily,
         themeVariables: {
-          darkMode: isDark(), fontSize: '16px', background: c('bg'),
+          darkMode: isDark(), useGradient: false, dropShadow: 'none', fontSize: '16px', background: c('bg'),
           primaryColor: c('tip-bg'), primaryTextColor: c('fg'), primaryBorderColor: c('accent'),
           secondaryColor: c('bg-soft'), secondaryTextColor: c('fg'), secondaryBorderColor: c('line'),
           tertiaryColor: c('bg-soft'), tertiaryTextColor: c('fg'), tertiaryBorderColor: c('line'),
@@ -66,7 +66,7 @@ export async function enhance(root) {
           noteBkgColor: c('warning-bg'), noteTextColor: c('fg'), noteBorderColor: c('warning'),
           actorBkg: c('tip-bg'), actorBorder: c('accent'), actorTextColor: c('fg'), signalColor: c('muted'), signalTextColor: c('fg'),
         },
-        flowchart: natural, sequence: natural, er: natural, state: natural, class: natural,
+        flowchart: { ...natural, nodeSpacing: 32, rankSpacing: 34, padding: 10 }, sequence: natural, er: natural, state: natural, class: natural,
       });
     };
     setup();
@@ -114,52 +114,74 @@ export async function enhance(root) {
   }
 }
 
-// 그림은 본문 폭에 맞춰 줄이되, 글자를 읽을 수 있는 이 배율 아래로는 줄이지 않고 가로 스크롤한다
+// 그림은 본문 폭과 화면 높이에 맞춰 줄이되, 글자를 읽을 수 있는 이 배율 아래로는 줄이지 않고 가로 스크롤한다
 const MIN_SCALE = 0.75;
 const svgWidth = (box) => box.querySelector('svg')?.viewBox.baseVal.width ?? 0;
 function fit(box) {
   const svg = box.querySelector('svg');
-  const width = svgWidth(box);
-  if (!svg || !width) return;
+  if (!svg || !svgWidth(box)) return;
+  const { width, height } = svg.viewBox.baseVal;
+  const style = getComputedStyle(box);
+  const room = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   svg.removeAttribute('height');
   svg.style.maxWidth = 'none';
   svg.style.height = 'auto';
-  svg.style.width = Math.max(width * MIN_SCALE, Math.min(width, box.clientWidth)) + 'px';
+  svg.style.width = width * Math.max(MIN_SCALE, Math.min(1, room / width, 760 / height)) + 'px';
 }
 
-// 화면 가득 보는 버튼(네이티브 <dialog>). 원래 크기 이상으로 보여주고 넘치면 가로세로로 스크롤한다.
+// 화면 가득 보는 버튼(네이티브 <dialog>). 읽기 좋은 크기로 열고, 전체 맞춤·확대·축소와 끌기로 살펴본다.
 function zoomButton(figure) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'copy-btn';
-  button.textContent = '크게 보기';
-  button.addEventListener('click', () => {
+  const make = (text, label, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'copy-btn';
+    b.textContent = text;
+    if (label) b.setAttribute('aria-label', label);
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  return make('크게 보기', '', () => {
     const svg = figure.querySelector('svg');
     if (!svg) return;
     const home = svg.parentElement;
     const before = svg.style.width;
+    const { width, height } = svg.viewBox.baseVal;
     const dialog = document.createElement('dialog');
     dialog.className = 'diagram-dialog';
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'copy-btn';
-    close.textContent = '닫기';
-    close.addEventListener('click', () => dialog.close());
+    const view = document.createElement('div');
+    view.className = 'diagram-scroll mermaid';
+    view.tabIndex = 0;
+    view.append(svg); // 복제하지 않고 옮겼다가 되돌린다(SVG 안 id가 겹치지 않게)
+    let scale = 1;
+    const zoom = (next) => {
+      // 지금 보던 가운데를 그대로 두고 배율만 바꾼다
+      const x = (view.scrollLeft + view.clientWidth / 2) / view.scrollWidth;
+      const y = (view.scrollTop + view.clientHeight / 2) / view.scrollHeight;
+      scale = Math.min(4, Math.max(0.2, next));
+      svg.style.width = width * scale + 'px';
+      view.scrollLeft = x * view.scrollWidth - view.clientWidth / 2;
+      view.scrollTop = y * view.scrollHeight - view.clientHeight / 2;
+    };
+    const bar = document.createElement('div');
+    bar.className = 'diagram-bar';
+    const whole = () => Math.min((view.clientWidth - 24) / width, (view.clientHeight - 24) / height);
+    bar.append(make('전체 맞춤', '', () => zoom(whole())), make('−', '축소', () => zoom(scale / 1.4)), make('+', '확대', () => zoom(scale * 1.4)), make('닫기', '', () => dialog.close()));
+    dialog.append(bar, view);
     dialog.addEventListener('click', (e) => e.target === dialog && dialog.close()); // 바깥 클릭
-    // 복제하지 않고 옮겼다가 되돌린다(SVG 안 id가 겹치지 않게)
     dialog.addEventListener('close', () => { svg.style.width = before; home.append(svg); dialog.remove(); });
-    const scroller = document.createElement('div');
-    scroller.className = 'diagram-scroll mermaid';
-    scroller.tabIndex = 0;
-    scroller.append(svg);
-    dialog.append(close, scroller);
+    // 마우스로 끌어서 이동(터치는 기본 스크롤)
+    view.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      view.setPointerCapture(e.pointerId);
+      const move = (m) => view.scrollBy(-m.movementX, -m.movementY);
+      view.addEventListener('pointermove', move);
+      view.addEventListener('lostpointercapture', () => view.removeEventListener('pointermove', move), { once: true });
+    });
     document.body.append(dialog);
     dialog.showModal();
-    const { width, height } = svg.viewBox.baseVal;
-    const room = Math.min(scroller.clientWidth / width, scroller.clientHeight / height);
-    svg.style.width = width * Math.min(2, Math.max(1, room)) + 'px';
+    zoom(Math.max(1.15, Math.min(2, whole())));
+    view.scrollTop = 0;
   });
-  return button;
 }
 
 // ④ h2·h3로 목차 만들기. 넓은 화면은 오른쪽 고정, 좁은 화면은 본문 앞 접이식

@@ -65,14 +65,15 @@ class PageController {
 
 	@GetMapping("/")
 	String home(Model model, HttpServletRequest request) {
-		model.addAttribute("notes", withSummaries(notes.recent(20)));
+		model.addAttribute("notes", withSummaries(notes.recent(9)));
+		notes.recent(1).stream().findFirst().ifPresent(n -> model.addAttribute("leadCode", markdown.firstCode(n.getBodyMd(), 9)));
 		model.addAttribute("canonical", homeUrl());
 		model.addAttribute("description", SITE_DESCRIPTION);
 		showAds(model, request);
 		return "home";
 	}
 
-	/** 모든 글, 최신순. 홈에는 최근 20편만 있다. */
+	/** 모든 글, 최신순. 홈에는 최근 9편만 있다. */
 	@GetMapping("/notes")
 	String all(Model model) {
 		model.addAttribute("notes", withSummaries(notes.recent(Integer.MAX_VALUE)));
@@ -101,10 +102,11 @@ class PageController {
 	String note(@PathVariable String slug, Model model, Authentication auth, HttpServletRequest request) {
 		Note note = notes.get(slug);
 		model.addAttribute("note", note);
+		model.addAttribute("minutes", markdown.minutes(note.getBodyMd()));
 		model.addAttribute("html", markdown.render(note.getBodyMd()));
 		model.addAttribute("description", markdown.summary(note.getBodyMd(), 150));
 		model.addAttribute("canonical", noteUrl(note));
-		model.addAttribute("related", notes.related(note, 4));
+		model.addAttribute("related", withSummaries(notes.related(note, 4)));
 		model.addAttribute("comments", comments.forNote(note));
 		// 템플릿이 수정·삭제 버튼을 보여줄지 정할 때 쓴다. 실제 권한 검사는 CommentService가 한다.
 		model.addAttribute("viewerSub", auth != null && auth.getPrincipal() instanceof OidcUser u ? u.getSubject() : null);

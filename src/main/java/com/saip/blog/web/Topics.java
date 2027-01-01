@@ -20,6 +20,11 @@ class Topics {
 		return "t-" + (INTROS.containsKey(slug) ? slug : "etc");
 	}
 
+	/** 좁은 자리에 쓰는 이름: 끝의 괄호 설명을 뺀다. "백엔드 (Java·Spring·DB)" → "백엔드" */
+	public String label(String name) {
+		return name.replaceFirst("(?<=\\S)\\s*\\([^()]*\\)$", "");
+	}
+
 	/** 소개가 없는 주제면 null. */
 	public String intro(String slug) {
 		return INTROS.get(slug);

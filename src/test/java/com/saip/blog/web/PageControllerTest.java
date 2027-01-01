@@ -252,7 +252,7 @@ class PageControllerTest {
 	void searchHighlightsMatchEscaped() throws Exception {
 		notes.create("Compose", "deploy", "배포", "앞 문장 `<b>` 그리고 Docker 뒤 문장");
 		mvc.perform(get("/search").param("q", "docker"))
-			.andExpect(content().string(containsString("앞 문장 &quot;&lt;b&gt;&quot; 그리고 <mark>Docker</mark> 뒤 문장")));
+			.andExpect(content().string(containsString("앞 문장 &lt;b&gt; 그리고 <mark>Docker</mark> 뒤 문장")));
 	}
 
 	@Test
@@ -261,6 +261,15 @@ class PageControllerTest {
 		for (String path : java.util.List.of("/search?q=zzz", "/notes/nope")) {
 			mvc.perform(get(path)).andExpect(content().string(containsString("class=\"post-title\" href=\"/notes/docker\"")));
 		}
+	}
+
+	@Test
+	void homeLeadShowsFirstCodeEscapedAndTopicCards() throws Exception {
+		notes.create("Compose", "deploy", "배포 (Docker)", "```mermaid\nflowchart LR\n```\n\n```sh\ndocker run <image>\n```");
+		mvc.perform(get("/"))
+			.andExpect(content().string(containsString("aria-hidden=\"true\">docker run &lt;image&gt;</code>")))
+			.andExpect(content().string(containsString("주제별로 읽기")))
+			.andExpect(content().string(containsString("title=\"배포 (Docker)\">배포</span>")));
 	}
 
 }
