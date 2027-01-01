@@ -154,6 +154,13 @@ class PageControllerTest {
 	}
 
 	@Test
+	void aboutPageIsLinkedFromFooterAndSitemap() throws Exception {
+		mvc.perform(get("/about")).andExpect(status().isOk()).andExpect(content().string(containsString("다루는 주제")));
+		mvc.perform(get("/")).andExpect(content().string(containsString("<a href=\"/about\">소개·문의</a>")));
+		mvc.perform(get("/sitemap.xml")).andExpect(content().string(containsString("<loc>http://localhost/about</loc>")));
+	}
+
+	@Test
 	void noAnalyticsWithoutGaId() throws Exception {
 		mvc.perform(get("/")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("googletagmanager"))));
 	}

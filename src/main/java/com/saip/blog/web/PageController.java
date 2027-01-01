@@ -2,6 +2,7 @@ package com.saip.blog.web;
 
 import static java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME;
 
+import com.saip.blog.PageCsp;
 import com.saip.blog.comment.CommentController;
 import com.saip.blog.comment.CommentService;
 import com.saip.blog.markdown.MarkdownRenderer;
@@ -9,6 +10,7 @@ import com.saip.blog.note.Category;
 import com.saip.blog.note.Note;
 import com.saip.blog.note.NoteNotFoundException;
 import com.saip.blog.note.NoteService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -38,10 +40,14 @@ class PageController {
 
 	private final CommentService comments;
 
-	PageController(NoteService notes, MarkdownRenderer markdown, CommentService comments) {
+	private final String adsenseClient;
+
+	PageController(NoteService notes, MarkdownRenderer markdown, CommentService comments,
+			@Value("${blog.adsense-client:}") String adsenseClient) {
 		this.notes = notes;
 		this.markdown = markdown;
 		this.comments = comments;
+		this.adsenseClient = adsenseClient;
 	}
 
 	@ModelAttribute("tree")
@@ -50,15 +56,16 @@ class PageController {
 	}
 
 	@GetMapping("/")
-	String home(Model model) {
+	String home(Model model, HttpServletRequest request) {
 		model.addAttribute("notes", notes.recent(20));
 		model.addAttribute("canonical", homeUrl());
 		model.addAttribute("description", SITE_DESCRIPTION);
+		showAds(model, request);
 		return "home";
 	}
 
 	@GetMapping("/notes/{slug}")
-	String note(@PathVariable String slug, Model model, Authentication auth) {
+	String note(@PathVariable String slug, Model model, Authentication auth, HttpServletRequest request) {
 		Note note = notes.get(slug);
 		model.addAttribute("note", note);
 		model.addAttribute("html", markdown.render(note.getBodyMd()));
@@ -68,7 +75,26 @@ class PageController {
 		// 템플릿이 수정·삭제 버튼을 보여줄지 정할 때 쓴다. 실제 권한 검사는 CommentService가 한다.
 		model.addAttribute("viewerSub", auth != null && auth.getPrincipal() instanceof OidcUser u ? u.getSubject() : null);
 		model.addAttribute("viewerIsAdmin", CommentController.isAdmin(auth));
+		showAds(model, request);
 		return "note";
+	}
+
+	/**
+	 * 글이 있는 화면에만 광고를 싣는다. 애드센스 정책은 게시자 콘텐츠가 없는 화면(관리, 검색, 오류, 방침)의 광고를 금지한다. 템플릿은 adClient가 있을 때만 광고
+	 * 스크립트를 넣는다.
+	 */
+	private void showAds(Model model, HttpServletRequest request) {
+		if (!adsenseClient.isEmpty()) {
+			model.addAttribute("adClient", adsenseClient);
+			model.addAttribute("nonce", PageCsp.allowAds(request));
+		}
+	}
+
+	@GetMapping("/about")
+	String about(Model model) {
+		model.addAttribute("canonical", homeUrl() + "about");
+		model.addAttribute("description", "saip는 어떤 블로그인지, 무엇을 다루는지, 운영자에게 연락하는 방법.");
+		return "about";
 	}
 
 	@GetMapping("/privacy")
@@ -94,7 +120,8 @@ class PageController {
 			.collect(Collectors.joining());
 		return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
 				+ "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" + "<url><loc>" + homeUrl()
-				+ "</loc></url>\n" + urls + "</urlset>\n";
+				+ "</loc></url>\n<url><loc>" + homeUrl() + "about</loc></url>\n<url><loc>" + homeUrl()
+				+ "privacy</loc></url>\n" + urls + "</urlset>\n";
 	}
 
 	/** 네이버 서치어드바이저 등 피드 구독용. 최근 작성한 노트 20개. */
@@ -116,11 +143,11 @@ class PageController {
 	/** 애드센스 판매자 선언. 게시자 ID가 없으면(개발·테스트) 404. */
 	@GetMapping(value = "/ads.txt", produces = "text/plain;charset=UTF-8")
 	@ResponseBody
-	String adsTxt(@Value("${blog.adsense-client:}") String client) {
-		if (client.isEmpty()) {
+	String adsTxt() {
+		if (adsenseClient.isEmpty()) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
-		return "google.com, " + client.replaceFirst("^ca-", "") + ", DIRECT, f08c47fec0942fa0\n";
+		return "google.com, " + adsenseClient.replaceFirst("^ca-", "") + ", DIRECT, f08c47fec0942fa0\n";
 	}
 
 	static final String SITE_DESCRIPTION = "Java·Spring, 배포와 운영, 웹 보안, AI 활용 개발을 직접 해 보며 정리한 학습 노트.";

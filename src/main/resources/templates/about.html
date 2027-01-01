@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main}, ~{})}">
+<head><title>소개·문의 · saip</title></head>
+<body>
+<main class="main">
+  <!-- 연락처는 개인정보처리방침과 같이 BLOG_ADMIN_EMAIL을 보여 준다(저장소에 이메일을 적지 않기 위해) -->
+  <article th:with="email=${@environment.getProperty('blog.admin-email', '')}">
+    <h1>소개·문의</h1>
+    <div class="markdown">
+      <p>saip는 직접 서비스와 자동화 도구를 만들면서 실제로 부딪힌 것들을 정리하는 학습 노트입니다.
+        교과서 요약이 아니라, 왜 그 선택을 했고 어디서 막혔는지를 남깁니다.</p>
+
+      <h2>다루는 주제</h2>
+      <ul>
+        <li>Java·Spring 백엔드</li>
+        <li>배포와 운영 (Lightsail, Docker, Caddy, GitHub Actions)</li>
+        <li>웹 보안 (CSRF, XSS, OAuth2)</li>
+        <li>AI를 활용한 개발과 자동화</li>
+        <li>직접 만든 앱과 서비스 기록</li>
+      </ul>
+
+      <h2>글을 쓰는 방식</h2>
+      <p>AI 도구(Claude Code)와 함께 작업하며 배운 내용을 바탕으로 쓰고, 나중에 알게 된 내용은 기존 글에 보태어 고칩니다.
+        글마다 마지막 수정일을 표시합니다.</p>
+
+      <h2>문의</h2>
+      <p>틀린 내용이나 궁금한 점은 글 아래 댓글로 남겨 주세요.
+        <th:block th:unless="${email.isEmpty()}">그 밖의 문의는 <a th:href="|mailto:${email}|" th:text="${email}">이메일</a>로 보내 주세요.</th:block></p>
+    </div>
+  </article>
+</main>
+</body>
+</html>
