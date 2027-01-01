@@ -95,7 +95,7 @@ export async function enhance(root) {
           noteBkgColor: c('warning-bg'), noteTextColor: c('fg'), noteBorderColor: c('warning'),
           actorBkg: c('tip-bg'), actorBorder: c('accent'), actorTextColor: c('fg'), signalColor: c('muted'), signalTextColor: c('fg'),
         },
-        flowchart: { ...natural, nodeSpacing: 32, rankSpacing: 34, padding: 10, subGraphTitleMargin: { top: 6, bottom: 20 } }, sequence: { ...natural, mirrorActors: false, ...(small && { width: 110, actorMargin: 14 }) }, er: natural, state: natural, class: natural,
+        flowchart: { ...natural, nodeSpacing: 32, rankSpacing: 34, padding: 10, subGraphTitleMargin: { top: 4, bottom: 10 } }, sequence: { ...natural, mirrorActors: false, ...(small && { width: 110, actorMargin: 14 }) }, er: natural, state: natural, class: natural,
       });
     };
     setup();
@@ -133,6 +133,8 @@ export async function enhance(root) {
       div.removeAttribute('data-processed');
       div.textContent = source;
       await mermaid.run({ nodes: [div] });
+      // 그룹 제목을 화살표보다 위에 둔다(선이 글자를 지나가지 않게)
+      for (const label of div.querySelectorAll('.cluster-label')) label.closest('.root')?.append(label);
       return svgWidth(div);
     };
     const drawAll = async () => {

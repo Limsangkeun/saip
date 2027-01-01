@@ -424,6 +424,9 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
 .mermaid .node > :is(rect, polygon, circle) { stroke: var(--accent) !important; stroke-width: 1.2px !important; }
 /* 세로선이 글자를 지나가지 않게 글자 둘레를 배경색으로 비운다 */
 .mermaid .messageText { paint-order: stroke; stroke: var(--bg) !important; stroke-width: 8px !important; }
+.mermaid .cluster-label :is(div, p, span) { background: var(--bg-soft) !important; color: var(--fg); }
+.mermaid .cluster-label foreignObject { overflow: visible; }
+.mermaid .cluster rect { stroke: var(--line) !important; }
 .mermaid .node > rect { rx: 6px; ry: 6px; }
 .diagram > .mermaid { padding: 4px 20px 20px; border-radius: 0 0 9px 9px; }
 .diagram-more { display: none; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0 0 9px 9px; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
