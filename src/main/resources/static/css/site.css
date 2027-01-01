@@ -98,12 +98,23 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; }
 button.link:hover { text-decoration: underline; }
 button.link.danger { color: var(--caution); }
-.row-actions { display: flex; gap: 12px; white-space: nowrap; }
+/* 칸 자체를 flex로 만들면 표의 칸이 아니게 되어, 제목이 두 줄인 행에서 높이와 밑줄이 어긋난다 */
+.row-actions { white-space: nowrap; }
+.row-actions form { display: inline-block; margin-left: 12px; }
 .admin-search input { width: 100%; max-width: 360px; margin-bottom: 12px; box-sizing: border-box; }
 @media (max-width: 860px) { .account .who { display: none; } }
 .admin-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-.admin-table th, .admin-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.admin-table th, .admin-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
 .admin-table th { color: var(--muted); font-weight: 600; }
+.admin-table .date { white-space: nowrap; }
+@media (max-width: 640px) { /* 제목을 한 줄 다 쓰고, 나머지는 그 아래 줄에 */
+  .note-table thead { display: none; }
+  .note-table, .note-table tbody { display: block; }
+  .note-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .note-table td { padding: 0; border: 0; }
+  .note-table td:first-child { grid-column: 1 / -1; }
+  .note-table td:not(:first-child, .row-actions) { color: var(--muted); font-size: 14px; }
+}
 /* 주제 관리 */
 .form-done { padding: 8px 12px; border: 1px solid var(--tip); border-radius: 8px; color: var(--tip); }
 .category-new, .category-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
@@ -133,6 +144,8 @@ button.link.danger { color: var(--caution); }
   padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--bg); color: var(--fg); font: inherit; font-size: 15px;
 }
+.editor .check { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px; }
+.editor .check input { width: auto; }
 .editor-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .editor textarea {
   min-height: 70vh; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 14px; line-height: 1.6;
@@ -286,19 +299,9 @@ details[open] > .cat .chevron { transform: rotate(90deg); }
 .made-grid a { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 18px; border-radius: 14px; background: var(--bg-soft); color: var(--fg); }
 .made-grid a:hover { text-decoration: none; }
 .made-grid a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.made-grid svg { display: block; width: 100%; height: 124px; margin-bottom: 16px; background: #0a2f2b; fill: none; stroke: #b9e6de; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.made-grid img { display: block; width: 100%; aspect-ratio: 8 / 3; margin-bottom: 16px; background: #0a2f2b; object-fit: cover; }
 .made-grid strong, .made-grid span { margin-inline: 22px; }
-.made-grid a:not(:has(svg)) { padding-top: 18px; }
-.made-grid .paper { fill: #e9f6f3; stroke: none; }
-.made-grid .grid { stroke: #9dc9c1; stroke-width: 1; }
-.made-grid .scribble { stroke: #0b5f57; stroke-width: 2.6; }
-.made-grid .arrow, .made-grid .title { stroke: #5cd0c0; stroke-width: 2.4; }
-.made-grid .screen { fill: #0f4a44; }
-.made-grid .days { fill: #1b625a; stroke: none; }
-.made-grid .days .a { fill: #5cd0c0; } .made-grid .days .b { fill: #f0ac78; }
-.made-grid .check { stroke: #0b6e64; stroke-width: 4; }
-.made-grid .rack rect { fill: #0f4a44; }
-.made-grid text { fill: #d5efe9; stroke: none; font: 600 13px "Pretendard Variable", Pretendard, sans-serif; text-anchor: middle; }
+.made-grid a:not(:has(img)) { padding-top: 18px; }
 .made-grid strong { font-size: 20px; line-height: 1.4; letter-spacing: -0.025em; }
 .made-grid span { color: var(--muted); font-size: 15px; }
 
@@ -525,7 +528,6 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
   .markdown td { min-width: 76px; padding-right: 12px; }
   .diagram > .mermaid { padding-inline: 12px; }
   .diagram-dialog { width: 100vw; height: 100dvh; padding: 4px 0; border: 0; border-radius: 0; }
-  .made-grid svg { height: 116px; }
   .many table, .many tbody, .many tr, .many td { display: block; }
   .many thead { display: none; }
   .many tr { padding: 14px 0; border-bottom: 1px solid var(--line); }

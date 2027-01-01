@@ -36,6 +36,17 @@ public class NoteService {
 		return note;
 	}
 
+	/** 홈의 "직접 만든 것"에 보일지 정한다. 글 내용이 아니므로 버전을 남기지 않고 수정일도 그대로 둔다. */
+	@Transactional
+	public void showcase(String slug, boolean on) {
+		get(slug).setShowcase(on);
+	}
+
+	/** 홈의 "직접 만든 것", 최신순. */
+	public List<Note> showcase() {
+		return notes.findByShowcaseTrueOrderByCreatedAtDescIdDesc();
+	}
+
 	/** 수정 전 제목과 본문을 버전으로 남긴 뒤 갱신한다. slug는 바뀌지 않는다. */
 	@Transactional
 	public Note update(String slug, String title, String categorySlug, String categoryName, String bodyMd) {

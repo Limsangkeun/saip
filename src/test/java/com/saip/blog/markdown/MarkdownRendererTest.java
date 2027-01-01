@@ -47,6 +47,12 @@ class MarkdownRendererTest {
 	}
 
 	@Test
+	void firstImage() {
+		assertThat(renderer.firstImage("`![코드](/x.png)`\n\n글 ![a](/images/a.png) ![b](/images/b.png)")).isEqualTo("/images/a.png");
+		assertThat(renderer.firstImage("이미지 없음")).isNull();
+	}
+
+	@Test
 	void mermaidKeptAsCode() {
 		assertThat(renderer.render("```mermaid\ngraph TD\n```")).contains("class=\"language-mermaid\"");
 	}

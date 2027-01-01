@@ -14,6 +14,7 @@ import org.commonmark.ext.task.list.items.TaskListItemsExtension;
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.Code;
 import org.commonmark.node.FencedCodeBlock;
+import org.commonmark.node.Image;
 import org.commonmark.node.Node;
 import org.commonmark.node.StrongEmphasis;
 import org.commonmark.node.Text;
@@ -103,6 +104,18 @@ public class MarkdownRenderer {
 			code.unlink();
 		}
 		return text.render(doc).replaceAll("\\s+", " ").strip();
+	}
+
+	/** 본문에 처음 나오는 이미지의 주소. 없으면 null. */
+	public String firstImage(String md) {
+		List<String> urls = new ArrayList<>();
+		parser.parse(md).accept(new AbstractVisitor() {
+			@Override
+			public void visit(Image image) {
+				urls.add(image.getDestination());
+			}
+		});
+		return urls.isEmpty() ? null : urls.get(0);
 	}
 
 	/** 읽는 데 걸리는 대략의 분. 한글 1분 500자로 어림한다. */

@@ -50,7 +50,13 @@ class AdminController {
 		this.categories = categories;
 	}
 
-	record NoteForm(String title, String categorySlug, String categoryName, String body) {
+	record NoteForm(String title, String categorySlug, String categoryName, String body, Boolean showcase) {
+
+		/** 체크하지 않은 체크박스는 브라우저가 보내지 않아 null로 온다. */
+		NoteForm {
+			showcase = showcase != null && showcase;
+		}
+
 	}
 
 	@ModelAttribute("tree")
@@ -69,7 +75,7 @@ class AdminController {
 	@GetMapping("/notes/new")
 	String newNote(Model model) {
 		model.addAttribute("categories", categories.all());
-		model.addAttribute("form", new NoteForm("", "", "", ""));
+		model.addAttribute("form", new NoteForm("", "", "", "", false));
 		return "admin/edit";
 	}
 
@@ -79,14 +85,17 @@ class AdminController {
 		model.addAttribute("categories", categories.all());
 		model.addAttribute("slug", slug);
 		model.addAttribute("form",
-				new NoteForm(n.getTitle(), n.getCategory().getSlug(), n.getCategory().getName(), n.getBodyMd()));
+				new NoteForm(n.getTitle(), n.getCategory().getSlug(), n.getCategory().getName(), n.getBodyMd(),
+						n.isShowcase()));
 		return "admin/edit";
 	}
 
 	@PostMapping("/notes")
 	String create(NoteForm form, Model model, HttpServletResponse response) {
 		try {
-			return redirectToNote(notes.create(form.title(), form.categorySlug(), form.categoryName(), form.body()));
+			Note note = notes.create(form.title(), form.categorySlug(), form.categoryName(), form.body());
+			notes.showcase(note.getSlug(), form.showcase());
+			return redirectToNote(note);
 		}
 		catch (IllegalArgumentException | DuplicateSlugException e) {
 			return formError(null, form, e, model, response);
@@ -96,7 +105,9 @@ class AdminController {
 	@PostMapping("/notes/{slug}")
 	String update(@PathVariable String slug, NoteForm form, Model model, HttpServletResponse response) {
 		try {
-			return redirectToNote(notes.update(slug, form.title(), form.categorySlug(), form.categoryName(), form.body()));
+			Note note = notes.update(slug, form.title(), form.categorySlug(), form.categoryName(), form.body());
+			notes.showcase(slug, form.showcase());
+			return redirectToNote(note);
 		}
 		catch (IllegalArgumentException e) {
 			return formError(slug, form, e, model, response);

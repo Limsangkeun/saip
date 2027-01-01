@@ -81,6 +81,30 @@ class AdminNoteTest {
 	}
 
 	@Test
+	void showcaseCheckboxIsSavedAndSurvivesApiUpdate() throws Exception {
+		mvc.perform(post("/admin/notes").with(admin())
+			.with(csrf())
+			.param("title", "Roster")
+			.param("categorySlug", "app")
+			.param("categoryName", "앱")
+			.param("body", "v1")
+			.param("showcase", "true")).andExpect(redirectedUrl("/notes/roster"));
+		mvc.perform(get("/admin/notes/roster/edit").with(admin()))
+			.andExpect(content().string(containsString("checked=\"checked\"")));
+
+		notes.update("roster", "새 제목", "app", null, "v2"); // API는 표시 여부를 모른다
+		assertEquals(true, notes.get("roster").isShowcase());
+
+		// 체크를 풀면 브라우저는 값을 아예 보내지 않는다
+		mvc.perform(post("/admin/notes/roster").with(admin())
+			.with(csrf())
+			.param("title", "Roster")
+			.param("categorySlug", "app")
+			.param("body", "v3")).andExpect(redirectedUrl("/notes/roster"));
+		assertEquals(false, notes.get("roster").isShowcase());
+	}
+
+	@Test
 	void editorSessionOutlivesLongWriting(@Autowired Environment env) {
 		// 세션이 끝나면 CSRF 토큰도 사라져 저장이 403이 되고 쓰던 글을 잃는다(기본 30분)
 		assertEquals("7d", env.getProperty("server.servlet.session.timeout"));

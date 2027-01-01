@@ -55,6 +55,22 @@ class PageControllerTest {
 	}
 
 	@Test
+	void homeShowsOnlyCheckedNotesAsMade() throws Exception {
+		// 제목이나 주제와 상관없이 표시로 고른 글만 나온다
+		notes.create("가계부 앱", "app", "앱 개발", "영수증을 읽는다.\n\n![화면](/images/a.png)");
+		notes.create("표시 안 한 프로젝트: 설명", "project", "프로젝트", "본문");
+		mvc.perform(get("/")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("직접 만든 것"))));
+
+		notes.showcase("가계부-앱", true);
+
+		String html = mvc.perform(get("/")).andReturn().getResponse().getContentAsString();
+		String made = html.substring(html.indexOf("id=\"made\""), html.indexOf("</section>", html.indexOf("id=\"made\"")));
+		org.assertj.core.api.Assertions.assertThat(made)
+			.contains("가계부 앱", "src=\"/images/a.png\"")
+			.doesNotContain("표시 안 한");
+	}
+
+	@Test
 	void notePageRendersMarkdown() throws Exception {
 		notes.create("Docker", "deploy", "배포", "|a|b|\n|-|-|\n|1|2|");
 

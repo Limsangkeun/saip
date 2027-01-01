@@ -17,6 +17,8 @@
         <option th:each="c : ${categories}" th:value="${c.slug}" th:text="${c.name}">배포</option>
       </datalist>
     </div>
+    <label class="check"><input type="checkbox" name="showcase" value="true" th:checked="${form.showcase}">
+      홈의 "직접 만든 것"에 표시 (카드 그림은 본문의 첫 이미지)</label>
     <div class="editor-panes">
       <textarea id="body" name="body" required aria-label="본문 마크다운" th:text="${form.body}"
                 placeholder="마크다운으로 쓰세요. 이미지는 붙여넣거나 끌어다 놓으면 올라갑니다."></textarea>

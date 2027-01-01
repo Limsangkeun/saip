@@ -68,6 +68,10 @@ class PageController {
 			.toList();
 	}
 
+	/** 홈의 "직접 만든 것" 카드. 그림이 없으면 image는 null. */
+	record MadeThing(Note note, String summary, String image) {
+	}
+
 	@GetMapping("/")
 	String home(Model model, HttpServletRequest request) {
 		List<Note> recent = new ArrayList<>(notes.recent(9));
@@ -81,12 +85,10 @@ class PageController {
 		model.addAttribute("notes", withSummaries(recent));
 		// 크게 보여주는 세 편의 코드 몇 줄(없으면 null)
 		model.addAttribute("codes", recent.stream().limit(3).map(n -> n == recent.get(0) ? markdown.codePeek(n.getBodyMd(), 6, 36) : markdown.codePeek(n.getBodyMd(), 4, 48)).toList());
-		model.addAttribute("made", withSummaries(notes.tree()
-			.stream()
-			.filter(c -> c.getSlug().equals("project"))
-			.flatMap(c -> c.getNotes().stream())
-			.filter(n -> n.getTitle().contains(" 프로젝트: ")) // "○○ 프로젝트: …" 꼴의 글이 직접 만든 것의 소개 글이다
-			.toList()));
+		model.addAttribute("made", notes.showcase().stream().map(n -> {
+			String image = markdown.firstImage(n.getBodyMd());
+			return new MadeThing(n, markdown.summary(n.getBodyMd(), 80), image == null ? n.getShowcaseImage() : image);
+		}).toList());
 		model.addAttribute("canonical", homeUrl());
 		model.addAttribute("description", SITE_DESCRIPTION);
 		showAds(model, request);

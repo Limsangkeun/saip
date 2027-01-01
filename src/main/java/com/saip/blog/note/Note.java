@@ -23,6 +23,12 @@ public class Note {
 
 	private String bodyMd;
 
+	/** 홈의 "직접 만든 것"에 보이는 글인지. */
+	private boolean showcase;
+
+	/** 본문에 이미지가 없을 때 그 카드에 쓸 그림 주소. 없으면 null. */
+	private String showcaseImage;
+
 	private Instant createdAt;
 
 	private Instant updatedAt;
@@ -69,6 +75,18 @@ public class Note {
 
 	public String getBodyMd() {
 		return bodyMd;
+	}
+
+	public boolean isShowcase() {
+		return showcase;
+	}
+
+	void setShowcase(boolean showcase) {
+		this.showcase = showcase;
+	}
+
+	public String getShowcaseImage() {
+		return showcaseImage;
 	}
 
 	public Instant getCreatedAt() {

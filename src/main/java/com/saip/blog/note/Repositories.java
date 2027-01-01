@@ -26,6 +26,8 @@ interface NoteRepository extends JpaRepository<Note, Long> {
 
 	List<Note> findAllByOrderByCreatedAtDescIdDesc(Limit limit);
 
+	List<Note> findByShowcaseTrueOrderByCreatedAtDescIdDesc();
+
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("delete from Note n where n.slug = :slug")
 	int deleteBySlug(String slug);
