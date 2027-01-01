@@ -3,7 +3,11 @@
 <head><title th:text="${topic.name + ' · saip'}">배포 · saip</title></head>
 <body>
 <main class="main topic">
-  <h1 th:text="${topic.name}">배포</h1>
+  <div class="topic-head">
+    <svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(topic.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg>
+    <h1 th:text="${topic.name}">배포</h1>
+  </div>
+  <p class="topic-intro" th:if="${@topics.intro(topic.slug)}" th:text="${@topics.intro(topic.slug)}">소개</p>
   <p class="meta" th:text="|글 ${#lists.size(notes)}편, 최신순|">글 3편, 최신순</p>
   <ul th:replace="~{fragments :: posts(${notes})}"></ul>
 </main>

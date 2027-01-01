@@ -1,6 +1,5 @@
 // 노트 본문 꾸미기: 복사 버튼, Mermaid, 코드 색상, 목차
 const LANGS = { js: 'JavaScript', javascript: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript', java: 'Java', python: 'Python', py: 'Python', sql: 'SQL', bash: 'Shell', sh: 'Shell', shell: 'Shell', powershell: 'PowerShell', yaml: 'YAML', yml: 'YAML', json: 'JSON', html: 'HTML', css: 'CSS', xml: 'XML', dockerfile: 'Dockerfile', text: '', plaintext: '' };
-const diagramSource = new WeakMap();
 const isDark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
 
 // enhance()는 편집기 미리보기(admin.js)도 같이 쓴다.
@@ -28,6 +27,9 @@ export async function enhance(root) {
     figure.append(bar, pre);
   }
 
+  // 짧은 인라인 코드는 줄 끝에서 쪼개지 않는다(--chown 등)
+  for (const code of root.querySelectorAll(':not(pre) > code')) if (code.textContent.length <= 24) code.classList.add('short');
+
   // 넓은 표는 표만 가로로 스크롤한다
   for (const table of root.querySelectorAll('table')) {
     const box = document.createElement('div');
@@ -46,15 +48,29 @@ export async function enhance(root) {
   if (diagrams.length) {
     // 12.x: ELK 배치(선이 덜 엉킴)와 redux 테마가 기본. strict라 click·HTML 라벨 스크립트는 막힌다.
     const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@12.1.0/dist/mermaid.esm.min.mjs');
-    // 넓은 그림을 본문 폭으로 줄이면 글자를 못 읽는다. 원래 크기로 그리고 넘치면 가로 스크롤(.diagram)
+    // 원래 크기로 그린 뒤 fit()이 본문 폭에 맞춘다
     const natural = { useMaxWidth: false };
-    const setup = () => mermaid.initialize({
-      startOnLoad: false, theme: isDark() ? 'redux-dark' : 'redux-color', securityLevel: 'strict',
-      fontFamily: getComputedStyle(document.body).fontFamily,
-      flowchart: natural, sequence: natural, er: natural, state: natural, class: natural,
-    });
+    const setup = () => {
+      const css = getComputedStyle(document.documentElement);
+      const c = (name) => css.getPropertyValue('--' + name).trim();
+      // strict라 click·HTML 라벨 스크립트는 막힌다. 색은 site.css 변수를 그대로 쓴다.
+      mermaid.initialize({
+        startOnLoad: false, theme: 'base', securityLevel: 'strict',
+        fontFamily: getComputedStyle(document.body).fontFamily,
+        themeVariables: {
+          darkMode: isDark(), fontSize: '16px', background: c('bg'),
+          primaryColor: c('tip-bg'), primaryTextColor: c('fg'), primaryBorderColor: c('accent'),
+          secondaryColor: c('bg-soft'), secondaryTextColor: c('fg'), secondaryBorderColor: c('line'),
+          tertiaryColor: c('bg-soft'), tertiaryTextColor: c('fg'), tertiaryBorderColor: c('line'),
+          lineColor: c('muted'), textColor: c('fg'), edgeLabelBackground: c('bg'),
+          noteBkgColor: c('warning-bg'), noteTextColor: c('fg'), noteBorderColor: c('warning'),
+          actorBkg: c('tip-bg'), actorBorder: c('accent'), actorTextColor: c('fg'), signalColor: c('muted'), signalTextColor: c('fg'),
+        },
+        flowchart: natural, sequence: natural, er: natural, state: natural, class: natural,
+      });
+    };
     setup();
-    const nodes = [];
+    const drawn = [];
     for (const code of diagrams) {
       const source = code.textContent;
       try {
@@ -72,27 +88,46 @@ export async function enhance(root) {
       figure.className = 'diagram';
       const div = document.createElement('div');
       div.className = 'mermaid';
-      div.textContent = source;
-      diagramSource.set(div, source);
-      figure.append(div, zoomButton(figure));
+      const bar = document.createElement('figcaption');
+      bar.append(Object.assign(document.createElement('span'), { textContent: '그림' }), zoomButton(figure));
+      figure.append(bar, div);
       code.parentElement.replaceWith(figure);
-      nodes.push(div);
+      drawn.push([div, source]);
     }
-    if (nodes.length) await mermaid.run({ nodes });
-    // 밝기를 바꾸면 그림 색도 다시 그린다
-    const sources = nodes.map((n) => [n, diagramSource.get(n)]);
-    addEventListener('themechange', async () => {
-      setup();
-      for (const [node, source] of sources) {
-        node.removeAttribute('data-processed');
-        node.textContent = source;
+    const draw = async (div, source) => {
+      div.removeAttribute('data-processed');
+      div.textContent = source;
+      await mermaid.run({ nodes: [div] });
+      return svgWidth(div);
+    };
+    const drawAll = async () => {
+      for (const [div, source] of drawn) {
+        const width = await draw(div, source);
+        // 본문 폭에 넣으면 글자가 너무 작아지는 가로 흐름도는 세로로 바꿔 그린다
+        const vertical = source.replace(/^(\s*(?:flowchart|graph)\s+)(?:LR|RL)\b/, '$1TD');
+        if (width * MIN_SCALE > div.clientWidth && vertical !== source && (await draw(div, vertical)) >= width) await draw(div, source);
+        fit(div);
       }
-      await mermaid.run({ nodes });
-    });
+    };
+    await drawAll();
+    addEventListener('themechange', () => { setup(); drawAll(); }); // 밝기를 바꾸면 그림 색도 다시 그린다
   }
 }
 
-// 넓은 그림은 본문 폭에 맞춰 글자가 작아지므로, 화면 가득 다시 보는 버튼을 단다(네이티브 <dialog>)
+// 그림은 본문 폭에 맞춰 줄이되, 글자를 읽을 수 있는 이 배율 아래로는 줄이지 않고 가로 스크롤한다
+const MIN_SCALE = 0.75;
+const svgWidth = (box) => box.querySelector('svg')?.viewBox.baseVal.width ?? 0;
+function fit(box) {
+  const svg = box.querySelector('svg');
+  const width = svgWidth(box);
+  if (!svg || !width) return;
+  svg.removeAttribute('height');
+  svg.style.maxWidth = 'none';
+  svg.style.height = 'auto';
+  svg.style.width = Math.max(width * MIN_SCALE, Math.min(width, box.clientWidth)) + 'px';
+}
+
+// 화면 가득 보는 버튼(네이티브 <dialog>). 원래 크기 이상으로 보여주고 넘치면 가로세로로 스크롤한다.
 function zoomButton(figure) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -102,6 +137,7 @@ function zoomButton(figure) {
     const svg = figure.querySelector('svg');
     if (!svg) return;
     const home = svg.parentElement;
+    const before = svg.style.width;
     const dialog = document.createElement('dialog');
     dialog.className = 'diagram-dialog';
     const close = document.createElement('button');
@@ -111,10 +147,17 @@ function zoomButton(figure) {
     close.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (e) => e.target === dialog && dialog.close()); // 바깥 클릭
     // 복제하지 않고 옮겼다가 되돌린다(SVG 안 id가 겹치지 않게)
-    dialog.addEventListener('close', () => { home.append(svg); dialog.remove(); });
-    dialog.append(close, svg);
+    dialog.addEventListener('close', () => { svg.style.width = before; home.append(svg); dialog.remove(); });
+    const scroller = document.createElement('div');
+    scroller.className = 'diagram-scroll mermaid';
+    scroller.tabIndex = 0;
+    scroller.append(svg);
+    dialog.append(close, scroller);
     document.body.append(dialog);
     dialog.showModal();
+    const { width, height } = svg.viewBox.baseVal;
+    const room = Math.min(scroller.clientWidth / width, scroller.clientHeight / height);
+    svg.style.width = width * Math.min(2, Math.max(1, room)) + 'px';
   });
   return button;
 }
@@ -161,11 +204,20 @@ function buildToc(root) {
 
 // ⑤ 좁은 화면 메뉴 버튼 (CSP가 인라인 onclick을 막으므로 여기서 연결)
 // ☰: 좁은 화면은 사이드바를 덮어 열고, 넓은 화면은 접고 펴며 상태를 기억한다
-document.querySelector('.menu')?.addEventListener('click', () => {
-  if (matchMedia('(max-width: 768px)').matches) return document.body.classList.toggle('side-open');
-  const closed = document.documentElement.classList.toggle('side-closed');
-  try { localStorage.setItem('side', closed ? 'closed' : 'open'); } catch {}
+const menu = document.querySelector('.menu');
+const narrow = matchMedia('(max-width: 860px)');
+const menuState = () => menu?.setAttribute('aria-expanded',
+  narrow.matches ? document.body.classList.contains('side-open') : !document.documentElement.classList.contains('side-closed'));
+menu?.addEventListener('click', () => {
+  if (narrow.matches) document.body.classList.toggle('side-open');
+  else {
+    const closed = document.documentElement.classList.toggle('side-closed');
+    try { localStorage.setItem('side', closed ? 'closed' : 'open'); } catch {}
+  }
+  menuState();
 });
+narrow.addEventListener('change', menuState);
+menuState();
 
 // 밝기 버튼: 고른 값을 기억한다. 누르지 않으면 OS 설정을 따른다.
 document.querySelector('.theme')?.addEventListener('click', () => {

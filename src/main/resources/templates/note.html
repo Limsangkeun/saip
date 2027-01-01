@@ -6,7 +6,7 @@
   <!--/* Cloudflare 이메일 가리기를 끈다: 코드의 checkout@v4 등을 이메일로 보고 가리는데, 되돌리는 스크립트에는 nonce가 없어 막힌다 */-->
   <!--email_off-->
   <article>
-    <p class="eyebrow"><a th:href="@{/topics/{slug}(slug=${note.category.slug})}" th:text="${note.category.name}">배포</a></p>
+    <p class="eyebrow"><a th:classappend="${@topics.icon(note.category.slug)}" th:href="@{/topics/{slug}(slug=${note.category.slug})}"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(note.category.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg>[[${note.category.name}]]</a></p>
     <h1 th:with="sub=${@titles.sub(note.title)}">[[${@titles.main(note.title)}]]<th:block th:if="${sub}"> <span class="h1-sub" th:text="${sub}">부제</span></th:block></h1>
     <p class="meta" th:text="${'마지막 수정 ' + @dates.day(note.updatedAt)}">마지막 수정 2026-10-24</p>
     <div class="markdown" th:utext="${html}">본문</div>

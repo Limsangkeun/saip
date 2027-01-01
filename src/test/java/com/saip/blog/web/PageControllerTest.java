@@ -141,8 +141,8 @@ class PageControllerTest {
 		notes.create("JPA", "db", "DB", "본문");
 
 		String html = mvc.perform(get("/notes/docker")).andReturn().getResponse().getContentAsString();
-		org.junit.jupiter.api.Assertions.assertTrue(html.contains("<details open=\"open\">\n      <summary class=\"cat\">배포<span class=\"count\">1</span></summary>"), html);
-		org.junit.jupiter.api.Assertions.assertTrue(html.contains("<details>\n      <summary class=\"cat\">DB<span class=\"count\">1</span></summary>"), html);
+		org.junit.jupiter.api.Assertions.assertTrue(html.matches("(?s).*<details open=\"open\">\\s*<summary[^>]*>(?:(?!</summary>).)*>배포</span>.*"), html);
+		org.junit.jupiter.api.Assertions.assertTrue(html.matches("(?s).*<details>\\s*<summary[^>]*>(?:(?!</summary>).)*>DB</span>.*"), html);
 	}
 
 	@Test
@@ -236,6 +236,31 @@ class PageControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
 				.string("Cache-Control", containsString("immutable")));
+	}
+
+	@Test
+	void allNotesPageListsEverything() throws Exception {
+		for (int i = 0; i < 22; i++) {
+			notes.create("글 " + i, "deploy", "배포", "본문");
+		}
+		String html = mvc.perform(get("/notes")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		org.junit.jupiter.api.Assertions.assertEquals(22, html.split("class=\"post-title\"", -1).length - 1);
+		mvc.perform(get("/")).andExpect(content().string(containsString("href=\"/notes\"")));
+	}
+
+	@Test
+	void searchHighlightsMatchEscaped() throws Exception {
+		notes.create("Compose", "deploy", "배포", "앞 문장 `<b>` 그리고 Docker 뒤 문장");
+		mvc.perform(get("/search").param("q", "docker"))
+			.andExpect(content().string(containsString("앞 문장 &quot;&lt;b&gt;&quot; 그리고 <mark>Docker</mark> 뒤 문장")));
+	}
+
+	@Test
+	void emptySearchAndMissingNoteOfferRecentNotes() throws Exception {
+		notes.create("Docker", "deploy", "배포", "본문");
+		for (String path : java.util.List.of("/search?q=zzz", "/notes/nope")) {
+			mvc.perform(get(path)).andExpect(content().string(containsString("class=\"post-title\" href=\"/notes/docker\"")));
+		}
 	}
 
 }

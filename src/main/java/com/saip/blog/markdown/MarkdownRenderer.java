@@ -85,6 +85,23 @@ public class MarkdownRenderer {
 		}
 	}
 
+	/** 본문에서 검색어가 처음 나온 곳의 앞뒤. 평문이라 화면에서는 th:text로 출력한다. */
+	public record Excerpt(String before, String match, String after) {
+	}
+
+	/** 검색어가 본문 평문에 없으면(제목만 일치, 마크다운 기호만 일치) null. */
+	public Excerpt excerpt(String md, String q) {
+		String plain = text.render(parse(md)).replaceAll("\\s+", " ").strip();
+		Matcher m = Pattern.compile(Pattern.quote(q.strip()), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(plain);
+		if (q.isBlank() || !m.find()) {
+			return null;
+		}
+		int from = Math.max(0, m.start() - 30);
+		int to = Math.min(plain.length(), m.end() + 70);
+		return new Excerpt((from > 0 ? "…" : "") + plain.substring(from, m.start()), m.group(),
+				plain.substring(m.end(), to) + (to < plain.length() ? "…" : ""));
+	}
+
 	/**
 	 * 검색 결과·공유 미리보기에 쓸 요약. 마크다운 문법을 벗긴 평문을 한 줄로 이어 max자 안에서 자른다. 앞쪽 1/3보다 뒤에 문장 끝이 있으면 거기서, 없으면
 	 * 단어 경계에서 자르고 …를 붙인다.

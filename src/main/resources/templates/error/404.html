@@ -5,7 +5,12 @@
 <main class="main">
   <h1>노트를 찾을 수 없습니다</h1>
   <p>주소가 바뀌었거나 아직 없는 노트예요. 주제 목록이나 검색을 이용해 주세요.</p>
-  <p><a class="btn" href="/">최근 글 보기</a></p>
+  <th:block th:unless="${recent == null or #lists.isEmpty(recent)}">
+    <h2 class="list-title">최근 글</h2>
+    <ul th:replace="~{fragments :: posts(${recent})}"></ul>
+    <p class="more"><a class="btn" th:href="@{/notes}">전체 글 보기</a></p>
+  </th:block>
+  <p th:if="${recent == null}"><a class="btn" href="/">최근 글 보기</a></p>
 </main>
 </body>
 </html>

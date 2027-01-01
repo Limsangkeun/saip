@@ -8,6 +8,11 @@
   <ul th:unless="${#lists.isEmpty(notes)}" th:replace="~{fragments :: posts(${notes})}"></ul>
   <p class="empty" th:if="${#lists.isEmpty(notes)}"
      th:text="${q.isBlank()} ? '위 검색창에 찾을 말을 입력해 주세요.' : '찾는 노트가 없습니다. 더 짧은 말로 다시 찾아보세요.'">찾는 노트가 없습니다.</p>
+  <th:block th:unless="${recent == null or #lists.isEmpty(recent)}">
+    <h2 class="list-title">최근 글</h2>
+    <ul th:replace="~{fragments :: posts(${recent})}"></ul>
+    <p class="more"><a class="btn" th:href="@{/notes}">전체 글 보기</a></p>
+  </th:block>
 </main>
 </body>
 </html>

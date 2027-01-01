@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:with="everything=true" th:replace="~{layout :: layout(~{::title}, ~{::main}, ~{})}">
+<head><title>전체 글 · saip</title></head>
+<body>
+<main class="main">
+  <h1>전체 글</h1>
+  <p class="meta" th:text="|글 ${#lists.size(notes)}편, 최신순|">글 3편, 최신순</p>
+  <ul th:replace="~{fragments :: posts(${notes})}"></ul>
+</main>
+</body>
+</html>

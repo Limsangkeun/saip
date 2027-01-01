@@ -56,11 +56,11 @@ class PageController {
 		return notes.tree();
 	}
 
-	record ListedNote(Note note, String summary) {
+	record ListedNote(Note note, String summary, MarkdownRenderer.Excerpt excerpt) {
 	}
 
 	private List<ListedNote> withSummaries(List<Note> list) {
-		return list.stream().map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120))).toList();
+		return list.stream().map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120), null)).toList();
 	}
 
 	@GetMapping("/")
@@ -70,6 +70,15 @@ class PageController {
 		model.addAttribute("description", SITE_DESCRIPTION);
 		showAds(model, request);
 		return "home";
+	}
+
+	/** 모든 글, 최신순. 홈에는 최근 20편만 있다. */
+	@GetMapping("/notes")
+	String all(Model model) {
+		model.addAttribute("notes", withSummaries(notes.recent(Integer.MAX_VALUE)));
+		model.addAttribute("canonical", homeUrl() + "notes");
+		model.addAttribute("description", "saip 학습 노트의 모든 글, 최신순.");
+		return "all";
 	}
 
 	/** 주제 하나의 글 목록, 최신순. 글이 없는 주제는 사이드바에도 없으므로 404. */
@@ -130,7 +139,15 @@ class PageController {
 	@GetMapping("/search")
 	String search(@RequestParam(defaultValue = "") String q, Model model) {
 		model.addAttribute("q", q);
-		model.addAttribute("notes", q.isBlank() ? List.of() : withSummaries(notes.search(q)));
+		List<ListedNote> found = q.isBlank() ? List.of()
+				: notes.search(q)
+					.stream()
+					.map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120), markdown.excerpt(n.getBodyMd(), q)))
+					.toList();
+		model.addAttribute("notes", found);
+		if (found.isEmpty()) {
+			model.addAttribute("recent", withSummaries(notes.recent(5)));
+		}
 		return "search";
 	}
 
@@ -149,7 +166,7 @@ class PageController {
 			.collect(Collectors.joining());
 		return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
 				+ "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" + "<url><loc>" + homeUrl()
-				+ "</loc></url>\n<url><loc>" + homeUrl() + "about</loc></url>\n<url><loc>" + homeUrl()
+				+ "</loc></url>\n<url><loc>" + homeUrl() + "about</loc></url>\n<url><loc>" + homeUrl() + "notes</loc></url>\n<url><loc>" + homeUrl()
 				+ "privacy</loc></url>\n" + topics + urls + "</urlset>\n";
 	}
 
@@ -213,6 +230,7 @@ class PageController {
 	String notFound(Model model) {
 		// 예외 처리에는 @ModelAttribute가 적용되지 않아 사이드바 목록을 직접 넣는다
 		model.addAttribute("tree", notes.tree());
+		model.addAttribute("recent", withSummaries(notes.recent(5)));
 		return "error/404";
 	}
 
