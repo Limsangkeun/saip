@@ -12,6 +12,7 @@ import com.saip.blog.note.NoteNotFoundException;
 import com.saip.blog.note.NoteService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
@@ -55,17 +56,36 @@ class PageController {
 		return notes.tree();
 	}
 
-	record HomeNote(Note note, String summary) {
+	record ListedNote(Note note, String summary) {
+	}
+
+	private List<ListedNote> withSummaries(List<Note> list) {
+		return list.stream().map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120))).toList();
 	}
 
 	@GetMapping("/")
 	String home(Model model, HttpServletRequest request) {
-		model.addAttribute("notes",
-				notes.recent(20).stream().map(n -> new HomeNote(n, markdown.summary(n.getBodyMd(), 120))).toList());
+		model.addAttribute("notes", withSummaries(notes.recent(20)));
 		model.addAttribute("canonical", homeUrl());
 		model.addAttribute("description", SITE_DESCRIPTION);
 		showAds(model, request);
 		return "home";
+	}
+
+	/** 주제 하나의 글 목록, 최신순. 글이 없는 주제는 사이드바에도 없으므로 404. */
+	@GetMapping("/topics/{slug}")
+	String topic(@PathVariable String slug, Model model) {
+		Category topic = notes.tree()
+			.stream()
+			.filter(c -> c.getSlug().equals(slug))
+			.findFirst()
+			.orElseThrow(() -> new NoteNotFoundException(slug));
+		model.addAttribute("topic", topic);
+		model.addAttribute("notes",
+				withSummaries(topic.getNotes().stream().sorted(Comparator.comparing(Note::getCreatedAt).reversed()).toList()));
+		model.addAttribute("canonical", topicUrl(topic));
+		model.addAttribute("description", "saip 학습 노트의 " + topic.getName() + " 글 모음.");
+		return "topic";
 	}
 
 	@GetMapping("/notes/{slug}")
@@ -110,7 +130,7 @@ class PageController {
 	@GetMapping("/search")
 	String search(@RequestParam(defaultValue = "") String q, Model model) {
 		model.addAttribute("q", q);
-		model.addAttribute("notes", q.isBlank() ? List.of() : notes.search(q));
+		model.addAttribute("notes", q.isBlank() ? List.of() : withSummaries(notes.search(q)));
 		return "search";
 	}
 
@@ -118,7 +138,11 @@ class PageController {
 	@GetMapping(value = "/sitemap.xml", produces = MediaType.APPLICATION_XML_VALUE)
 	@ResponseBody
 	String sitemap() {
-		String urls = notes.tree()
+		List<Category> tree = notes.tree();
+		String topics = tree.stream()
+			.map(c -> "<url><loc>" + topicUrl(c) + "</loc></url>\n")
+			.collect(Collectors.joining());
+		String urls = tree
 			.stream()
 			.flatMap(c -> c.getNotes().stream())
 			.map(n -> "<url><loc>" + noteUrl(n) + "</loc><lastmod>" + n.getUpdatedAt() + "</lastmod></url>\n")
@@ -126,7 +150,7 @@ class PageController {
 		return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
 				+ "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" + "<url><loc>" + homeUrl()
 				+ "</loc></url>\n<url><loc>" + homeUrl() + "about</loc></url>\n<url><loc>" + homeUrl()
-				+ "privacy</loc></url>\n" + urls + "</urlset>\n";
+				+ "privacy</loc></url>\n" + topics + urls + "</urlset>\n";
 	}
 
 	/** 네이버 서치어드바이저 등 피드 구독용. 최근 작성한 노트 20개. */
@@ -176,9 +200,19 @@ class PageController {
 			.toUriString();
 	}
 
+	private static String topicUrl(Category topic) {
+		return ServletUriComponentsBuilder.fromCurrentContextPath()
+			.path("/topics/{slug}")
+			.buildAndExpand(topic.getSlug())
+			.encode()
+			.toUriString();
+	}
+
 	@ExceptionHandler(NoteNotFoundException.class)
 	@ResponseStatus(HttpStatus.NOT_FOUND)
-	String notFound() {
+	String notFound(Model model) {
+		// 예외 처리에는 @ModelAttribute가 적용되지 않아 사이드바 목록을 직접 넣는다
+		model.addAttribute("tree", notes.tree());
 		return "error/404";
 	}
 

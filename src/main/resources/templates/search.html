@@ -3,14 +3,11 @@
 <head><title>검색 · saip</title></head>
 <body>
 <main class="main">
-  <h1 th:text="${'“' + q + '” 검색 결과'}">검색 결과</h1>
-  <ul class="list">
-    <li th:each="n : ${notes}">
-      <a th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${n.title}">Docker</a>
-      <span class="meta" th:text="${n.category.name + ' · ' + @dates.day(n.updatedAt)}">배포 · 2026-10-24</span>
-    </li>
-  </ul>
-  <p class="empty" th:if="${#lists.isEmpty(notes)}">찾는 노트가 없습니다.</p>
+  <h1 th:text="${q.isBlank()} ? '검색' : ${'“' + q + '” 검색 결과'}">검색 결과</h1>
+  <p class="meta" th:unless="${#lists.isEmpty(notes)}" th:text="|글 ${#lists.size(notes)}편|">글 3편</p>
+  <ul th:unless="${#lists.isEmpty(notes)}" th:replace="~{fragments :: posts(${notes})}"></ul>
+  <p class="empty" th:if="${#lists.isEmpty(notes)}"
+     th:text="${q.isBlank()} ? '위 검색창에 찾을 말을 입력해 주세요.' : '찾는 노트가 없습니다. 더 짧은 말로 다시 찾아보세요.'">찾는 노트가 없습니다.</p>
 </main>
 </body>
 </html>

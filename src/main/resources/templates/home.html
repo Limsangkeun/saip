@@ -3,14 +3,26 @@
 <head><title>saip · 학습 노트</title></head>
 <body>
 <main class="main">
-  <h1>최근 글</h1>
-  <ul class="list posts">
-    <li th:each="h : ${notes}" th:with="n=${h.note}">
-      <a th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${n.title}">Docker</a>
+  <div class="intro">
+    <h1>직접 만들다 막힌 것들의 기록</h1>
+    <p>서비스와 자동화 도구를 만들고 운영하면서, 왜 그렇게 골랐고 어디서 막혔는지 남깁니다. <a th:href="@{/about}">블로그 소개</a></p>
+  </div>
+  <!-- 사이드바가 숨는 좁은 화면에서만 보인다 -->
+  <nav class="topics" aria-label="주제 바로가기" th:unless="${#lists.isEmpty(tree)}">
+    <a th:each="c : ${tree}" th:href="@{/topics/{slug}(slug=${c.slug})}">[[${c.name}]] <span th:text="${#lists.size(c.notes)}">3</span></a>
+  </nav>
+  <th:block th:unless="${#lists.isEmpty(notes)}">
+    <a class="lead" th:with="h=${notes[0]},n=${notes[0].note}" th:href="@{/notes/{slug}(slug=${n.slug})}">
+      <span class="lead-meta" th:text="${'새 글 · ' + n.category.name + ' · ' + @dates.day(n.createdAt)}">새 글 · 배포 · 2026-10-24</span>
+      <strong th:text="${@titles.main(n.title)}">Docker</strong>
+      <span class="lead-sub" th:if="${@titles.sub(n.title)}" th:text="${@titles.sub(n.title)}">부제</span>
       <p class="summary" th:text="${h.summary}">요약</p>
-      <span class="meta" th:text="${n.category.name + ' · ' + @dates.day(n.createdAt)}">배포 · 2026-10-24</span>
-    </li>
-  </ul>
+    </a>
+    <th:block th:if="${#lists.size(notes) > 1}">
+      <h2 class="list-title">최근 글</h2>
+      <ul th:replace="~{fragments :: posts(${notes.subList(1, notes.size())})}"></ul>
+    </th:block>
+  </th:block>
   <p class="empty" th:if="${#lists.isEmpty(notes)}">아직 노트가 없습니다. Claude Code에서 <code>/blog</code>로 첫 노트를 올려보세요.</p>
 </main>
 </body>

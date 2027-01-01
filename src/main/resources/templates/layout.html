@@ -12,7 +12,7 @@
     <link rel="canonical" th:href="${canonical}">
     <meta property="og:type" th:content="${note != null} ? 'article' : 'website'">
     <meta property="og:site_name" content="saip">
-    <meta property="og:title" th:content="${note != null} ? ${note.title} : 'saip · 학습 노트'">
+    <meta property="og:title" th:content="${note != null} ? ${note.title} : (${topic != null} ? ${topic.name + ' · saip'} : 'saip · 학습 노트')">
     <meta property="og:description" th:content="${description}">
     <meta property="og:url" th:content="${canonical}">
   </th:block>
@@ -27,20 +27,23 @@
        이 파일의 모든 script에 th:nonce가 있어야 한다(nonce가 없는 페이지에서는 속성이 빠진다). -->
   <script async th:if="${adClient != null}" th:nonce="${nonce}" th:src="|https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}|" crossorigin="anonymous"></script>
   <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+  <link rel="stylesheet" th:href="@{/fonts/pretendard-1.3.9/pretendard.css}">
   <link rel="stylesheet" th:href="@{/css/site.css}">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css" media="(prefers-color-scheme: light)"
-        integrity="sha384-eFTL69TLRZTkNfYZOLM+G04821K1qZao/4QLJbet1pP4tcF+fdXq/9CdqAbWRl/L" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" media="(prefers-color-scheme: dark)"
-        integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous">
   <script th:nonce="${nonce}" th:src="@{/js/side.js}"></script>
 </head>
 <body>
 <header class="topbar">
-  <button class="menu" type="button" aria-label="주제 목록 접기·펴기" title="주제 목록 접기·펴기">☰</button>
-  <a class="brand" th:href="@{/}">saip<span class="brand-dot">.</span><span class="brand-sub">learning notes</span></a>
+  <button class="icon-btn menu" type="button" aria-label="주제 목록 접기·펴기" title="주제 목록 접기·펴기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+  </button>
+  <a class="brand" th:href="@{/}">saip<span class="brand-dot">.</span><span class="brand-sub">학습 노트</span></a>
   <form class="search" th:action="@{/search}" method="get" role="search">
     <input type="search" name="q" placeholder="노트 검색" aria-label="노트 검색" th:value="${q}">
   </form>
+  <button class="icon-btn theme" type="button" aria-label="밝은 화면·어두운 화면 바꾸기" title="밝은 화면·어두운 화면 바꾸기">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+  </button>
   <nav class="account" aria-label="계정">
     <a sec:authorize="!isAuthenticated()" th:href="@{/oauth2/authorization/google}">로그인</a>
     <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">관리</a>
@@ -51,11 +54,14 @@
   </nav>
 </header>
 <div class="page">
-  <nav class="side" aria-label="주제">
-    <details th:each="cat : ${tree}" th:open="${note != null and note.category.slug == cat.slug}">
-      <summary class="cat" th:text="${cat.name}">배포</summary>
-      <a th:each="n : ${cat.notes}" th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${n.title}"
-         th:classappend="${note != null and note.slug == n.slug} ? 'on'">Docker</a>
+  <nav class="side" aria-label="주제" th:if="${tree != null}">
+    <details th:each="cat : ${tree}"
+             th:open="${(note != null and note.category.slug == cat.slug) or (topic != null and topic.slug == cat.slug)}">
+      <summary class="cat">[[${cat.name}]]<span class="count" th:text="${#lists.size(cat.notes)}">3</span></summary>
+      <a class="all" th:href="@{/topics/{slug}(slug=${cat.slug})}"
+         th:classappend="${topic != null and topic.slug == cat.slug} ? 'on'">모아 보기</a>
+      <a th:each="n : ${cat.notes}" th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${@titles.main(n.title)}"
+         th:title="${n.title}" th:classappend="${note != null and note.slug == n.slug} ? 'on'">Docker</a>
     </details>
     <p class="empty" th:if="${tree != null and #lists.isEmpty(tree)}">아직 노트가 없습니다.</p>
   </nav>
@@ -63,6 +69,7 @@
   <aside class="toc" th:replace="${toc}"></aside>
 </div>
 <footer class="footer">
+  <span class="footer-brand">saip<span class="brand-dot">.</span></span>
   <a th:href="@{/about}">소개·문의</a> · <a th:href="@{/privacy}">개인정보처리방침</a> · <a th:href="@{/rss.xml}">RSS</a>
 </footer>
 <script th:nonce="${nonce}" src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"

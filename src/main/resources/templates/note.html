@@ -6,8 +6,9 @@
   <!--/* Cloudflare 이메일 가리기를 끈다: 코드의 checkout@v4 등을 이메일로 보고 가리는데, 되돌리는 스크립트에는 nonce가 없어 막힌다 */-->
   <!--email_off-->
   <article>
-    <h1 th:text="${note.title}">Docker</h1>
-    <p class="meta" th:text="${note.category.name + ' · 마지막 수정 ' + @dates.day(note.updatedAt)}">배포 · 마지막 수정 2026-10-24</p>
+    <p class="eyebrow"><a th:href="@{/topics/{slug}(slug=${note.category.slug})}" th:text="${note.category.name}">배포</a></p>
+    <h1 th:with="sub=${@titles.sub(note.title)}">[[${@titles.main(note.title)}]]<th:block th:if="${sub}"> <span class="h1-sub" th:text="${sub}">부제</span></th:block></h1>
+    <p class="meta" th:text="${'마지막 수정 ' + @dates.day(note.updatedAt)}">마지막 수정 2026-10-24</p>
     <div class="markdown" th:utext="${html}">본문</div>
   </article>
   <!-- 검색 엔진용 구조화 데이터. 실행되는 스크립트가 아니라 CSP와 상관없다. 문자열은 Thymeleaf가 JSON으로 이스케이프한다. -->
@@ -22,7 +23,7 @@
     <h2 id="related-title">이어서 읽기</h2>
     <ul class="list">
       <li th:each="n : ${related}">
-        <a th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${n.title}">Docker</a>
+        <a th:href="@{/notes/{slug}(slug=${n.slug})}" th:title="${n.title}" th:text="${@titles.main(n.title)}">Docker</a>
         <span class="meta" th:text="${n.category.name}">배포</span>
       </li>
     </ul>
@@ -59,7 +60,7 @@
       <textarea name="body" maxlength="2000" required placeholder="댓글을 남겨 주세요 (최대 2000자)" aria-label="댓글"></textarea>
       <button type="submit" class="btn">댓글 달기</button>
     </form>
-    <p th:if="${viewerSub == null}"><a th:href="@{/notes/{s}/comments/login(s=${note.slug})}">로그인하고 댓글 달기</a></p>
+    <p th:if="${viewerSub == null}"><a class="btn" th:href="@{/notes/{s}/comments/login(s=${note.slug})}">로그인하고 댓글 달기</a></p>
     <script th:if="${viewerSub != null}" th:nonce="${nonce}" type="module" th:src="@{/js/admin.js}"></script>
   </section>
   <!--/email_off-->

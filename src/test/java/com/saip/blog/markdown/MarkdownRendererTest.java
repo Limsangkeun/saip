@@ -20,7 +20,7 @@ class MarkdownRendererTest {
 
 	@Test
 	void alert() {
-		assertThat(renderer.render("> [!TIP]\n> 팁")).contains("markdown-alert-tip");
+		assertThat(renderer.render("> [!TIP]\n> 팁")).contains("markdown-alert-tip").contains(">팁</p>");
 	}
 
 	@Test

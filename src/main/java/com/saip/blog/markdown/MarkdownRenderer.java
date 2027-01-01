@@ -26,7 +26,14 @@ public class MarkdownRenderer {
 
 	private static final List<Extension> EXTENSIONS = List.of(TablesExtension.create(),
 			StrikethroughExtension.create(), TaskListItemsExtension.create(), AutolinkExtension.create(),
-			HeadingAnchorExtension.create(), AlertsExtension.create());
+			HeadingAnchorExtension.create(),
+			AlertsExtension.builder()
+				.addCustomType("NOTE", "참고")
+				.addCustomType("TIP", "팁")
+				.addCustomType("IMPORTANT", "중요")
+				.addCustomType("WARNING", "주의")
+				.addCustomType("CAUTION", "위험")
+				.build());
 
 	private final Parser parser = Parser.builder().extensions(EXTENSIONS).build();
 
@@ -79,7 +86,7 @@ public class MarkdownRenderer {
 	}
 
 	/**
-	 * 검색 결과·공유 미리보기에 쓸 요약. 마크다운 문법을 벗긴 평문을 한 줄로 이어 max자 안에서 자른다. 앞쪽 절반 안에 문장 끝이 있으면 거기서, 없으면
+	 * 검색 결과·공유 미리보기에 쓸 요약. 마크다운 문법을 벗긴 평문을 한 줄로 이어 max자 안에서 자른다. 앞쪽 1/3보다 뒤에 문장 끝이 있으면 거기서, 없으면
 	 * 단어 경계에서 자르고 …를 붙인다.
 	 */
 	public String summary(String md, int max) {
@@ -91,7 +98,7 @@ public class MarkdownRenderer {
 		}
 		String cut = plain.substring(0, max);
 		int sentence = Math.max(cut.lastIndexOf(". "), Math.max(cut.lastIndexOf("? "), cut.lastIndexOf("! ")));
-		if (sentence >= max / 2) {
+		if (sentence >= max / 3) {
 			return cut.substring(0, sentence + 1);
 		}
 		int space = cut.lastIndexOf(' ', max - 2);

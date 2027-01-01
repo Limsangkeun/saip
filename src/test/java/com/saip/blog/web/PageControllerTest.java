@@ -141,8 +141,8 @@ class PageControllerTest {
 		notes.create("JPA", "db", "DB", "본문");
 
 		String html = mvc.perform(get("/notes/docker")).andReturn().getResponse().getContentAsString();
-		org.junit.jupiter.api.Assertions.assertTrue(html.contains("<details open=\"open\">\n      <summary class=\"cat\">배포</summary>"), html);
-		org.junit.jupiter.api.Assertions.assertTrue(html.contains("<details>\n      <summary class=\"cat\">DB</summary>"), html);
+		org.junit.jupiter.api.Assertions.assertTrue(html.contains("<details open=\"open\">\n      <summary class=\"cat\">배포<span class=\"count\">1</span></summary>"), html);
+		org.junit.jupiter.api.Assertions.assertTrue(html.contains("<details>\n      <summary class=\"cat\">DB<span class=\"count\">1</span></summary>"), html);
 	}
 
 	@Test
@@ -204,6 +204,38 @@ class PageControllerTest {
 		mvc.perform(get("/search").param("q", "compose"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("Docker Compose")));
+	}
+
+	@Test
+	void topicPageListsOnlyItsNotes() throws Exception {
+		notes.create("Docker — 로그 막는 법", "deploy", "배포", "본문");
+		notes.create("JPA", "db", "DB", "본문");
+
+		String html = mvc.perform(get("/topics/deploy")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		String main = html.substring(html.indexOf("<main"), html.indexOf("</main>"));
+		org.junit.jupiter.api.Assertions.assertTrue(main.contains(">Docker</a>") && main.contains(">로그 막는 법</p>"), main);
+		org.junit.jupiter.api.Assertions.assertFalse(main.contains("JPA"), main);
+		mvc.perform(get("/topics/none")).andExpect(status().isNotFound());
+		mvc.perform(get("/sitemap.xml")).andExpect(content().string(containsString("<loc>http://localhost/topics/deploy</loc>")));
+	}
+
+	/** 화면에서는 제목과 부제로 나누지만 title·og:title·JSON-LD에는 원래 제목이 그대로 남는다. */
+	@Test
+	void dashTitleIsSplitOnlyOnScreen() throws Exception {
+		notes.create("디스크가 찼다 — 로그 막는 법", "deploy", "배포", "본문");
+
+		mvc.perform(get("/notes/{slug}", notes.recent(1).get(0).getSlug()))
+			.andExpect(content().string(containsString("<h1>디스크가 찼다 <span class=\"h1-sub\">로그 막는 법</span></h1>")))
+			.andExpect(content().string(containsString("<title>디스크가 찼다 — 로그 막는 법 · saip</title>")))
+			.andExpect(content().string(containsString("\"headline\":\"디스크가 찼다 — 로그 막는 법\"")));
+	}
+
+	@Test
+	void fontsAreCached() throws Exception {
+		mvc.perform(get("/fonts/pretendard-1.3.9/pretendard.css"))
+			.andExpect(status().isOk())
+			.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+				.string("Cache-Control", containsString("immutable")));
 	}
 
 }

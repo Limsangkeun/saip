@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- 글 목록(홈, 주제, 검색). 부제가 있으면 부제를, 없으면 본문 요약을 보여준다. -->
+<ul class="posts" th:fragment="posts(items)">
+  <li th:each="h : ${items}" th:with="n=${h.note},sub=${@titles.sub(h.note.title)}">
+    <div class="post-text">
+      <a class="post-title" th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${@titles.main(n.title)}">Docker</a>
+      <p class="summary" th:text="${sub ?: h.summary}">요약</p>
+    </div>
+    <p class="post-meta">
+      <a th:href="@{/topics/{slug}(slug=${n.category.slug})}" th:text="${n.category.name}">배포</a>
+      <time th:datetime="${@dates.day(n.createdAt)}" th:text="${@dates.day(n.createdAt)}">2026-10-24</time>
+    </p>
+  </li>
+</ul>
+</body>
+</html>
