@@ -28,7 +28,14 @@ export async function enhance(root) {
   }
 
   // 짧은 인라인 코드는 줄 끝에서 쪼개지 않는다(--chown 등)
-  for (const code of root.querySelectorAll(':not(pre) > code')) if (code.textContent.length <= 24) code.classList.add('short');
+  // 긴 코드는 띄어쓰기에서만, 본문 글자도 --read-only나 cap-drop 같은 낱말은 통째로 줄을 바꾼다
+  for (const code of root.querySelectorAll(':not(pre) > code')) {
+    if (code.textContent.length <= 24) code.classList.add('short');
+    else keepWords(code, /[^\s]+/g);
+  }
+  for (const el of root.querySelectorAll('p, li, td')) {
+    for (const node of [...el.childNodes]) if (node.nodeType === Node.TEXT_NODE) keepWords(node, /[\w.]*-{1,2}[A-Za-z][\w.-]*/g);
+  }
 
   // 넓은 표는 표만 가로로 스크롤한다
   for (const table of root.querySelectorAll('table')) {
@@ -114,6 +121,22 @@ export async function enhance(root) {
   }
 }
 
+// node 안에서 pattern에 맞는 32자 이하 낱말을 줄바꿈되지 않는 span으로 감싼다(글자는 그대로라 복사해도 같다)
+function keepWords(node, pattern) {
+  const text = node.textContent;
+  const parts = [];
+  let last = 0;
+  for (const m of text.matchAll(pattern)) {
+    if (m[0].length > 32 || !m[0].includes('-')) continue;
+    parts.push(text.slice(last, m.index), Object.assign(document.createElement('span'), { className: 'keep', textContent: m[0] }));
+    last = m.index + m[0].length;
+  }
+  if (!parts.length) return;
+  parts.push(text.slice(last));
+  if (node.nodeType === Node.TEXT_NODE) node.replaceWith(...parts);
+  else node.replaceChildren(...parts);
+}
+
 // 그림은 본문 폭과 화면 높이에 맞춰 줄이되, 글자를 읽을 수 있는 이 배율 아래로는 줄이지 않고 가로 스크롤한다
 const MIN_SCALE = 0.75;
 const svgWidth = (box) => box.querySelector('svg')?.viewBox.baseVal.width ?? 0;
@@ -179,8 +202,8 @@ function zoomButton(figure) {
     });
     document.body.append(dialog);
     dialog.showModal();
-    zoom(Math.max(1.15, Math.min(2, whole())));
-    view.scrollTop = 0;
+    zoom(Math.max(narrow.matches ? 1 : 1.15, Math.min(2, whole())));
+    view.scrollTop = view.scrollLeft = 0;
   });
 }
 

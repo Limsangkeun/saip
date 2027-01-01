@@ -6,6 +6,12 @@
   <div class="intro">
     <h1>직접 만들다 막힌 것들의 기록</h1>
     <p>서비스와 자동화 도구를 만들고 운영하면서, 왜 그렇게 골랐고 어디서 막혔는지 남깁니다. <a th:href="@{/about}">블로그 소개</a></p>
+    <!-- "○○ 프로젝트: …" 꼴의 글이 직접 만든 것의 소개 글이다 -->
+    <th:block th:each="c : ${tree}" th:if="${c.slug == 'project'}">
+      <p class="made"><b>직접 만든 것</b>
+        <a th:each="n : ${c.notes}" th:if="${#strings.contains(n.title, '프로젝트:')}" th:href="@{/notes/{slug}(slug=${n.slug})}"
+           th:text="${#strings.replace(#strings.substringBefore(n.title, ':'), ' 프로젝트', '')}">앱</a></p>
+    </th:block>
   </div>
   <!-- 사이드바가 숨는 좁은 화면에서만 보인다 -->
   <nav class="topics" aria-label="주제 바로가기" th:unless="${#lists.isEmpty(tree)}">

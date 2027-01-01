@@ -66,7 +66,7 @@ class PageController {
 	@GetMapping("/")
 	String home(Model model, HttpServletRequest request) {
 		model.addAttribute("notes", withSummaries(notes.recent(9)));
-		notes.recent(1).stream().findFirst().ifPresent(n -> model.addAttribute("leadCode", markdown.firstCode(n.getBodyMd(), 9)));
+		notes.recent(1).stream().findFirst().ifPresent(n -> model.addAttribute("leadCode", markdown.firstCode(n.getBodyMd(), 10)));
 		model.addAttribute("canonical", homeUrl());
 		model.addAttribute("description", SITE_DESCRIPTION);
 		showAds(model, request);
