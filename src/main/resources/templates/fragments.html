@@ -8,11 +8,14 @@
     <div class="post-text">
       <a class="post-title" th:href="@{/notes/{slug}(slug=${n.slug})}" th:text="${@titles.main(n.title)}">Docker</a>
       <p class="summary" th:unless="${h.excerpt}" th:text="${sub ?: h.summary}">요약</p>
+      <!-- 주제 화면에서만 보인다: 부제 아래 본문 요약 -->
+      <p class="summary detail" th:if="${sub != null and h.excerpt == null}" th:text="${h.summary}">요약</p>
       <p class="summary excerpt" th:if="${h.excerpt}">[[${h.excerpt.before}]]<mark th:text="${h.excerpt.match}">말</mark>[[${h.excerpt.after}]]</p>
     </div>
     <p class="post-meta">
       <a th:classappend="${@topics.icon(n.category.slug)}" th:href="@{/topics/{slug}(slug=${n.category.slug})}" th:text="${@topics.label(n.category.name)}">배포</a>
       <time th:datetime="${@dates.day(n.createdAt)}" th:text="${@dates.day(n.createdAt)}">2026-10-24</time>
+      <span class="post-min" th:text="|${h.minutes}분|" title="읽는 데 걸리는 시간">5분</span>
     </p>
   </li>
 </ul>

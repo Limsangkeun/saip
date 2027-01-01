@@ -228,9 +228,6 @@ details[open] > .cat .chevron { transform: rotate(90deg); }
 .intro { margin-bottom: 28px; }
 .main .intro h1 { font-size: clamp(26px, 2.8vw, 32px); }
 .intro p { margin: 0; color: var(--muted); }
-.made { margin-top: 8px !important; font-size: 15px; }
-.made b { margin-right: 6px; color: var(--fg); font-weight: 600; }
-.made a + a::before { content: "·"; margin: 0 7px; color: var(--muted); }
 .topics { display: none; }
 .lead {
   position: relative; overflow: hidden; display: block; padding: 30px 36px 32px;
@@ -260,6 +257,35 @@ details[open] > .cat .chevron { transform: rotate(90deg); }
 .lead strong { margin-top: 8px; font-size: clamp(24px, 3vw, 32px); line-height: 1.3; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
 .lead-sub { margin-top: 4px; color: #c4e6e0; font-size: 18px; font-weight: 600; }
 .lead .summary { margin: 14px 0 0; text-wrap: pretty; color: #e9f6f3; font-size: 16px; }
+
+/* 홈: 그다음 두 편 */
+.picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.pick { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 20px; border: 1px solid var(--line-soft); border-radius: 14px; color: var(--fg); }
+.pick:hover { border-color: var(--tc); text-decoration: none; }
+.pick > * { margin-inline: 22px; }
+.pick-code {
+  height: 132px; margin: 0 0 16px; padding: 18px 22px 0; overflow: hidden; color: color-mix(in srgb, var(--tc) 78%, var(--fg));
+  background: color-mix(in srgb, var(--tc) 9%, var(--bg)); white-space: pre; overflow-wrap: normal;
+  font: 12.5px/1.75 ui-monospace, "JetBrains Mono", D2Coding, Consolas, Menlo, monospace; font-variant-ligatures: none;
+}
+.pick-code.none { display: grid; place-items: center; padding: 0; }
+.pick-code .ticon { width: 56px; height: 56px; stroke-width: 1.3; }
+.pick-meta { color: var(--tc); font-size: 14px; font-weight: 700; }
+.pick strong { margin-top: 4px; font-size: 20px; line-height: 1.4; letter-spacing: -0.025em; text-wrap: balance; }
+.pick-sub { margin-top: 4px; margin-bottom: 12px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.pick-date { margin-top: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* 홈: 직접 만든 것 */
+.made { margin-top: 64px; }
+.made .list-title { margin-top: 0; }
+.made-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.made-grid a { display: flex; flex-direction: column; padding: 26px 28px; border-radius: 14px; background: var(--lead); color: #fff; }
+.made-grid a:hover { text-decoration: none; }
+.made-grid a:hover em { text-decoration: underline; text-underline-offset: 4px; }
+.made-grid strong { font-size: 24px; line-height: 1.35; font-weight: 800; letter-spacing: -0.03em; }
+.made-grid span { color: #c4e6e0; font-weight: 600; }
+.made-grid p { margin: 12px 0 18px; color: #e9f6f3; font-size: 15px; }
+.made-grid em { margin-top: auto; font-size: 15px; font-style: normal; font-weight: 700; }
 
 /* 홈: 주제별 묶음 */
 .by-topic { margin-top: 64px; }
@@ -295,6 +321,14 @@ details[open] > .cat .chevron { transform: rotate(90deg); }
   margin: 2px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; word-break: break-all;
 }
+.posts .detail { display: none; }
+/* 주제가 이미 정해진 목록은 기호 대신 내용을 더 보여준다 */
+.topic .posts .ticon, .related .posts .ticon { display: none; }
+.topic .posts li { grid-template-columns: minmax(0, 1fr) 110px; padding: 24px 0; }
+.related .posts li { grid-template-columns: minmax(0, 1fr) 176px; }
+.topic .post-title { font-size: 21px; }
+.topic .posts .summary { color: var(--fg); font-size: 16px; -webkit-line-clamp: 2; word-break: keep-all; }
+.topic .posts .detail { display: -webkit-box; margin-top: 6px; color: var(--muted); font-size: 15px; }
 .posts .excerpt { -webkit-line-clamp: 2; word-break: keep-all; }
 mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color: var(--warning); font-weight: 700; }
 .more { margin: 28px 0 0; text-align: center; }
@@ -302,7 +336,10 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
 .post-meta { margin: 3px 0 0; font-size: 14px; line-height: 1.6; text-align: right; }
 .post-meta a { display: block; color: var(--tc); font-weight: 600; }
 .topic .post-meta a { display: none; }
-.post-meta time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.post-meta time, .post-min { color: var(--muted); font-variant-numeric: tabular-nums; }
+.post-min::before { content: "· "; }
+.topic .post-min { display: block; }
+.topic .post-min::before { content: none; }
 
 .related { margin-top: 64px; }
 .related h2, .comments h2 { margin: 0 0 8px; font-size: 20px; letter-spacing: -0.02em; }
@@ -317,6 +354,7 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
 .toc a:hover { color: var(--fg); text-decoration: none; }
 .toc a[aria-current] { color: var(--accent); font-weight: 700; }
 .toc-fold { display: none; margin-top: 24px; border-radius: 10px; background: var(--bg-soft); }
+.toc-fold summary span { margin-left: 10px; color: var(--accent); font-size: 14px; }
 .toc-fold summary { padding: 11px 18px; font-weight: 600; cursor: pointer; }
 .toc-fold a { display: block; margin: 0 18px; padding: 8px 0; color: var(--fg); font-size: 15px; line-height: 1.5; }
 .toc-fold a:last-child { padding-bottom: 18px; }
@@ -334,6 +372,9 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
 .code { margin: 24px 0; border-radius: 10px; background: var(--bg-soft); }
 .code figcaption { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 0 20px; color: var(--muted); font-size: 13px; }
 .code pre { padding-top: 4px; }
+.code figcaption > :first-child { margin-right: auto; }
+.wrap-btn[aria-pressed=true] { color: var(--accent); font-weight: 700; }
+.markdown .wrapped pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .copy-btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 .copy-btn:hover { color: var(--accent); }
 /* 넘치는 쪽 가장자리에만 그림자가 보인다(덮개는 내용과 같이, 그림자는 상자에 붙어 움직인다) */
@@ -342,13 +383,16 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
   --base: var(--bg);
   background: linear-gradient(to right, var(--base) 40%, transparent) 0 0 / 40px 100% local no-repeat,
     linear-gradient(to left, var(--base) 40%, transparent) 100% 0 / 40px 100% local no-repeat,
-    linear-gradient(to right, color-mix(in srgb, var(--fg) 22%, transparent), transparent) 0 0 / 14px 100% scroll no-repeat,
-    linear-gradient(to left, color-mix(in srgb, var(--fg) 22%, transparent), transparent) 100% 0 / 14px 100% scroll no-repeat;
+    linear-gradient(to right, color-mix(in srgb, var(--fg) 11%, transparent), transparent) 0 0 / 22px 100% scroll no-repeat,
+    linear-gradient(to left, color-mix(in srgb, var(--fg) 11%, transparent), transparent) 100% 0 / 22px 100% scroll no-repeat;
 }
 .markdown .code pre { --base: var(--bg-soft); background-color: var(--bg-soft); border-top-left-radius: 0; border-top-right-radius: 0; }
 .markdown table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.6; }
 .markdown th { padding: 9px 20px 9px 0; border-bottom: 2px solid var(--fg); font-size: 14px; text-align: left; white-space: nowrap; }
 .markdown td { min-width: 96px; overflow-wrap: break-word; padding: 11px 20px 11px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.markdown .num { text-align: right; font-variant-numeric: tabular-nums; }
+/* 글머리 결론: "한눈에 보기" 바로 아래 문단 */
+.markdown h2[id^="한눈에"] + p { padding: 20px 24px; border-radius: 10px; background: var(--tip-bg); font-weight: 500; }
 .markdown blockquote { margin: 24px 0; padding: 2px 20px; color: var(--muted); border-left: 3px solid var(--line); }
 .markdown img { max-width: 100%; height: auto; border-radius: 8px; }
 .markdown hr { margin: 48px 0; border: 0; border-top: 1px solid var(--line); }
@@ -401,7 +445,9 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
   .lead.has-code { min-height: 0; }
   .lead.has-code::after { display: block; }
   .lead.has-code > :not(.lead-code) { max-width: 80%; }
-  .toc-fold { display: block; }
+  .toc-fold { display: block; position: sticky; top: 72px; z-index: 5; max-height: calc(100vh - 100px); overflow-y: auto; box-shadow: 0 -12px 0 var(--bg), 0 8px 0 -2px var(--bg); }
+  .toc-fold summary { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  html { scroll-padding-top: 136px; }
   .main > article, .main > .related, .main > .comments { margin-inline: auto; }
   .main:not(:last-child):not(.wide) { padding-right: 40px; }
 }
@@ -435,7 +481,16 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
   .lead::after { right: -110px; bottom: -150px; }
   .lead-sub { font-size: 16px; }
   .h1-sub { font-size: 18px; }
-  .topic-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .topic-grid, .picks { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .by-topic { display: none; } /* 위쪽 주제 바로가기와 겹친다 */
+  .pick-code { height: 104px; }
+  .topic .posts li, .related .posts li { grid-template-columns: minmax(0, 1fr); }
+  .topic .post-meta, .related .post-meta { grid-column: auto; }
+  .topic .post-min { display: inline; }
+  .topic .post-min::before { content: "· "; }
+  .post-meta { gap: 6px !important; }
+  .markdown h2[id^="한눈에"] + p { padding: 16px 18px; }
+  .markdown th { padding-right: 12px; white-space: normal; }
   .posts li { grid-template-columns: 36px minmax(0, 1fr); gap: 6px 14px; }
   .posts .ticon { width: 36px; height: 36px; padding: 8px; border-radius: 10px; }
   .posts .summary { -webkit-line-clamp: 2; word-break: keep-all; }
@@ -447,7 +502,8 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
   .lead-icon.lead-icon, .lead.has-code::after { display: none; }
   .topic-head .ticon { width: 48px; height: 48px; padding: 10px; border-radius: 13px; }
   .markdown table { font-size: 14.5px; }
-  .markdown td { min-width: 112px; }
+  .markdown td { min-width: 76px; padding-right: 12px; }
+  .diagram > .mermaid { padding-inline: 12px; }
   .diagram { margin-inline: -16px; border-inline: 0; border-radius: 0; }
   .post-title { font-size: 18px; }
   .post-meta { display: flex; gap: 10px; margin: 0; text-align: left; }

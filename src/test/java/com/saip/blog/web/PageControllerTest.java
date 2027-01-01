@@ -272,4 +272,13 @@ class PageControllerTest {
 			.andExpect(content().string(containsString("title=\"배포 (Docker)\">배포</span>")));
 	}
 
+	@Test
+	void aboutTopicsFollowCategories() throws Exception {
+		mvc.perform(get("/about")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("/topics/brand-new"))));
+		var note = notes.create("첫 글", "brand-new", "새 주제", "본문");
+		mvc.perform(get("/about")).andExpect(content().string(containsString("/topics/brand-new")));
+		notes.delete(note.getSlug());
+		mvc.perform(get("/about")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("/topics/brand-new"))));
+	}
+
 }

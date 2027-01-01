@@ -151,8 +151,8 @@ public class MarkdownRenderer {
 	 * 단어 경계에서 자르고 …를 붙인다.
 	 */
 	public String summary(String md, int max) {
-		// "한눈에 보기" 같은 소제목은 요약에 도움이 안 되므로 뺀다. 소제목뿐인 글은 그대로 쓴다.
-		String body = md.replaceAll("(?m)^#{1,6}\\s.*$", "");
+		// "한눈에 보기" 같은 소제목과 "> [!NOTE]" 줄은 요약에 도움이 안 되므로 뺀다. 소제목뿐인 글은 그대로 쓴다.
+		String body = md.replaceAll("(?m)^#{1,6}\\s.*$|^>\\s*\\[!\\w+\\]\\s*$", "").replaceAll("(?m)^>\\s?", "");
 		String plain = plain(body.isBlank() ? md : body);
 		if (plain.length() <= max) {
 			return plain;

@@ -4,21 +4,15 @@
 <body>
 <main class="main">
   <div class="intro">
-    <h1>직접 만들다 막힌 것들의 기록</h1>
-    <p>서비스와 자동화 도구를 만들고 운영하면서, 왜 그렇게 골랐고 어디서 막혔는지 남깁니다. <a th:href="@{/about}">블로그 소개</a></p>
-    <!-- "○○ 프로젝트: …" 꼴의 글이 직접 만든 것의 소개 글이다 -->
-    <th:block th:each="c : ${tree}" th:if="${c.slug == 'project'}">
-      <p class="made"><b>직접 만든 것</b>
-        <a th:each="n : ${c.notes}" th:if="${#strings.contains(n.title, '프로젝트:')}" th:href="@{/notes/{slug}(slug=${n.slug})}"
-           th:text="${#strings.replace(#strings.substringBefore(n.title, ':'), ' 프로젝트', '')}">앱</a></p>
-    </th:block>
+    <h1>만들다가 막힌 것들</h1>
+    <p>이것저것 만들면서 적은 노트입니다. <a th:href="@{/about}">소개</a></p>
   </div>
   <!-- 사이드바가 숨는 좁은 화면에서만 보인다 -->
   <nav class="topics" aria-label="주제 바로가기" th:unless="${#lists.isEmpty(tree)}">
     <a th:each="c : ${tree}" th:href="@{/topics/{slug}(slug=${c.slug})}"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(c.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg>[[${c.name}]] <span th:text="${#lists.size(c.notes)}">3</span></a>
   </nav>
   <th:block th:unless="${#lists.isEmpty(notes)}">
-    <a class="lead" th:classappend="${leadCode} ? 'has-code'" th:with="h=${notes[0]},n=${notes[0].note}" th:href="@{/notes/{slug}(slug=${n.slug})}">
+    <a class="lead" th:with="h=${notes[0]},n=${notes[0].note},leadCode=${codes[0]}" th:classappend="${leadCode} ? 'has-code'" th:href="@{/notes/{slug}(slug=${n.slug})}">
       <!-- 이 글에 실제로 나오는 첫 코드. 코드가 없는 글이면 주제 기호 -->
       <code class="lead-code" aria-hidden="true" th:if="${leadCode}" th:text="${leadCode}">docker ps</code>
       <svg class="lead-icon" aria-hidden="true" th:unless="${leadCode}" th:with="icon=${@topics.icon(n.category.slug)}"><use th:href="|#${icon}|"/></svg>
@@ -27,20 +21,42 @@
       <span class="lead-sub" th:if="${@titles.sub(n.title)}" th:text="${@titles.sub(n.title)}">부제</span>
       <p class="summary" th:text="${h.summary}">요약</p>
     </a>
-    <th:block th:if="${#lists.size(notes) > 1}">
+    <div class="picks" th:if="${#lists.size(notes) > 2}">
+      <a class="pick" th:each="i : ${#numbers.sequence(1, 2)}" th:with="h=${notes[i]},n=${notes[i].note},code=${codes[i]},sub=${@titles.sub(notes[i].note.title)}"
+         th:classappend="${@topics.icon(n.category.slug)}" th:href="@{/notes/{slug}(slug=${n.slug})}">
+        <code class="pick-code" aria-hidden="true" th:if="${code}" th:text="${code}">코드</code>
+        <span class="pick-code none" aria-hidden="true" th:unless="${code}"><svg class="ticon" th:with="icon=${@topics.icon(n.category.slug)}"><use th:href="|#${icon}|"/></svg></span>
+        <span class="pick-meta" th:text="${@topics.label(n.category.name)}">배포</span>
+        <strong th:text="${@titles.main(n.title)}">Docker</strong>
+        <span class="pick-sub" th:text="${sub ?: h.summary}">부제</span>
+        <span class="pick-date" th:text="|${@dates.day(n.createdAt)} · ${h.minutes}분|">2026-10-24</span>
+      </a>
+    </div>
+    <th:block th:if="${#lists.size(notes) == 2 or #lists.size(notes) > 3}" th:with="from=${#lists.size(notes) > 3 ? 3 : 1}">
       <h2 class="list-title">최근 글</h2>
-      <ul th:replace="~{fragments :: posts(${notes.subList(1, notes.size())})}"></ul>
+      <ul th:replace="~{fragments :: posts(${notes.subList(from, notes.size())})}"></ul>
       <p class="more"><a class="btn" th:href="@{/notes}">전체 글 보기</a></p>
     </th:block>
   </th:block>
+  <section class="made" aria-labelledby="made" th:unless="${#lists.isEmpty(made)}">
+    <h2 class="list-title" id="made">직접 만든 것</h2>
+    <div class="made-grid">
+      <a th:each="h : ${made}" th:with="t=${h.note.title}" th:href="@{/notes/{slug}(slug=${h.note.slug})}">
+        <strong th:text="${#strings.substringBefore(t, ' 프로젝트: ')}">앱</strong>
+        <span th:text="${#strings.substringAfter(t, ' 프로젝트: ')}">소개</span>
+        <p th:text="${h.summary}">요약</p>
+        <em>만든 과정 읽기</em>
+      </a>
+    </div>
+  </section>
   <section class="by-topic" aria-labelledby="by-topic" th:unless="${#lists.isEmpty(tree)}">
     <h2 class="list-title" id="by-topic">주제별로 읽기</h2>
     <div class="topic-grid">
-      <div class="topic-card" th:each="c : ${tree}" th:classappend="${@topics.icon(c.slug)}">
+      <div class="topic-card" th:each="card : ${topicCards}" th:with="c=${card.topic}" th:classappend="${@topics.icon(c.slug)}">
         <h3><a th:href="@{/topics/{slug}(slug=${c.slug})}"><svg class="ticon" aria-hidden="true" th:with="icon=${@topics.icon(c.slug)}" th:classappend="${icon}"><use th:href="|#${icon}|"/></svg>[[${@topics.label(c.name)}]]</a> <span th:text="|${#lists.size(c.notes)}편|">3편</span></h3>
         <p th:if="${@topics.intro(c.slug)}" th:text="${@topics.intro(c.slug)}">소개</p>
         <ul>
-          <li th:each="n,i : ${c.notes}" th:if="${i.index < 3}"><a th:href="@{/notes/{slug}(slug=${n.slug})}" th:title="${n.title}" th:text="${@titles.main(n.title)}">Docker</a></li>
+          <li th:each="n,i : ${card.notes}" th:if="${i.index < 3}"><a th:href="@{/notes/{slug}(slug=${n.slug})}" th:title="${n.title}" th:text="${@titles.main(n.title)}">Docker</a></li>
         </ul>
       </div>
     </div>

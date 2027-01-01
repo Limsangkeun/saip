@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -56,17 +57,35 @@ class PageController {
 		return notes.tree();
 	}
 
-	record ListedNote(Note note, String summary, MarkdownRenderer.Excerpt excerpt) {
+	record ListedNote(Note note, String summary, MarkdownRenderer.Excerpt excerpt, int minutes) {
+	}
+
+	/** 홈의 주제 카드 하나: 주제와, 홈 위쪽에 이미 나온 글을 뺀 글들 */
+	record TopicCard(Category topic, List<Note> notes) {
 	}
 
 	private List<ListedNote> withSummaries(List<Note> list) {
-		return list.stream().map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120), null)).toList();
+		return list.stream().map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120), null, markdown.minutes(n.getBodyMd())))
+			.toList();
 	}
 
 	@GetMapping("/")
 	String home(Model model, HttpServletRequest request) {
-		model.addAttribute("notes", withSummaries(notes.recent(9)));
-		notes.recent(1).stream().findFirst().ifPresent(n -> model.addAttribute("leadCode", markdown.firstCode(n.getBodyMd(), 10)));
+		List<Note> recent = notes.recent(9);
+		model.addAttribute("notes", withSummaries(recent));
+		// 크게 보여주는 세 편의 첫 코드(없으면 null)
+		model.addAttribute("codes", recent.stream().limit(3).map(n -> markdown.firstCode(n.getBodyMd(), 10)).toList());
+		Set<Long> shown = recent.stream().map(Note::getId).collect(Collectors.toSet());
+		model.addAttribute("topicCards", notes.tree().stream().map(c -> {
+			List<Note> rest = c.getNotes().stream().filter(n -> !shown.contains(n.getId())).toList();
+			return new TopicCard(c, rest.isEmpty() ? c.getNotes() : rest);
+		}).toList());
+		model.addAttribute("made", withSummaries(notes.tree()
+			.stream()
+			.filter(c -> c.getSlug().equals("project"))
+			.flatMap(c -> c.getNotes().stream())
+			.filter(n -> n.getTitle().contains(" 프로젝트: ")) // "○○ 프로젝트: …" 꼴의 글이 직접 만든 것의 소개 글이다
+			.toList()));
 		model.addAttribute("canonical", homeUrl());
 		model.addAttribute("description", SITE_DESCRIPTION);
 		showAds(model, request);
@@ -129,7 +148,7 @@ class PageController {
 	@GetMapping("/about")
 	String about(Model model) {
 		model.addAttribute("canonical", homeUrl() + "about");
-		model.addAttribute("description", "saip는 어떤 블로그인지, 무엇을 다루는지, 운영자에게 연락하는 방법.");
+		model.addAttribute("description", "saip 블로그 소개와 연락처.");
 		return "about";
 	}
 
@@ -144,7 +163,8 @@ class PageController {
 		List<ListedNote> found = q.isBlank() ? List.of()
 				: notes.search(q)
 					.stream()
-					.map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120), markdown.excerpt(n.getBodyMd(), q)))
+					.map(n -> new ListedNote(n, markdown.summary(n.getBodyMd(), 120), markdown.excerpt(n.getBodyMd(), q),
+							markdown.minutes(n.getBodyMd())))
 					.toList();
 		model.addAttribute("notes", found);
 		if (found.isEmpty()) {

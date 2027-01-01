@@ -10,10 +10,9 @@ import org.springframework.stereotype.Component;
 @Component("topics")
 class Topics {
 
-	private static final Map<String, String> INTROS = Map.of("security", "로그인, 업로드, 컨테이너를 열어 두기 전에 막아야 했던 것들.", "project",
-			"직접 만든 앱과 이 블로그를 어떻게 설계하고 무엇을 배웠는지.", "deploy", "작은 서버 한 대에 올리고 지키는 일: Docker, HTTPS, 자동 배포, 백업.", "quant",
-			"자동매매 봇과 백테스트가 실제 계좌와 어긋나는 지점들.", "methodology", "AI 도구와 함께 개발할 때 통하는 방식과 통하지 않는 방식.", "spring",
-			"Java와 Spring, 데이터베이스에서 자주 막히는 곳과 해결.");
+	private static final Map<String, String> INTROS = Map.of("security", "로그인, 업로드, 컨테이너 보안", "project", "근무표 앱, 이 블로그", "deploy",
+			"Docker, HTTPS, 자동 배포, 백업", "quant", "자동매매 봇, 백테스트, 세금", "methodology", "Claude Code, MCP, LLM", "spring",
+			"Spring Boot, 테스트, MySQL, PostgreSQL");
 
 	/** symbol id이자 CSS 클래스. */
 	public String icon(String slug) {

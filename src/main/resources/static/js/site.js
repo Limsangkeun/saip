@@ -1,5 +1,6 @@
 // 노트 본문 꾸미기: 복사 버튼, Mermaid, 코드 색상, 목차
 const LANGS = { js: 'JavaScript', javascript: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript', java: 'Java', python: 'Python', py: 'Python', sql: 'SQL', bash: 'Shell', sh: 'Shell', shell: 'Shell', powershell: 'PowerShell', yaml: 'YAML', yml: 'YAML', json: 'JSON', html: 'HTML', css: 'CSS', xml: 'XML', dockerfile: 'Dockerfile', text: '', plaintext: '' };
+const NUMBER = /^(약 ?)?[+\-−±]?[$₩]?\d[\d,.]*\s*(%p?|원|만 ?원|억 ?원|달러|배|회|건|개|초|ms|MB|GB)?$/;
 const isDark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
 
 // enhance()는 편집기 미리보기(admin.js)도 같이 쓴다.
@@ -21,7 +22,16 @@ export async function enhance(root) {
       button.textContent = '복사됨';
       setTimeout(() => (button.textContent = '복사'), 1500);
     });
-    bar.append(button);
+    // 좁은 화면에서 넘치는 코드에만 줄바꿈 버튼이 나온다
+    const wrap = document.createElement('button');
+    wrap.type = 'button';
+    wrap.className = 'copy-btn wrap-btn';
+    wrap.textContent = '줄바꿈';
+    wrap.hidden = true;
+    wrap.setAttribute('aria-pressed', 'false');
+    wrap.addEventListener('click', () => wrap.setAttribute('aria-pressed', figure.classList.toggle('wrapped')));
+    new ResizeObserver(() => { if (!figure.classList.contains('wrapped')) wrap.hidden = pre.scrollWidth <= pre.clientWidth; }).observe(pre);
+    bar.append(wrap, button);
     pre.replaceWith(figure);
     pre.tabIndex = 0; // 넘치는 코드를 키보드로도 가로 스크롤
     figure.append(bar, pre);
@@ -43,6 +53,12 @@ export async function enhance(root) {
     box.className = 'table-box';
     table.replaceWith(box);
     box.append(table);
+    // 값이 모두 숫자인 열은 자릿수를 비교하기 쉽게 오른쪽에 맞춘다
+    const rows = [...table.tBodies].flatMap((b) => [...b.rows]);
+    [...(table.tHead?.rows[0]?.cells ?? [])].forEach((th, i) => {
+      if (rows.length < 2 || !rows.every((r) => NUMBER.test(r.cells[i]?.textContent.trim() ?? ''))) return;
+      for (const cell of [th, ...rows.map((r) => r.cells[i])]) cell.classList.add('num');
+    });
   }
 
   // ② 코드 블록 색상
@@ -138,7 +154,7 @@ function keepWords(node, pattern) {
 }
 
 // 그림은 본문 폭과 화면 높이에 맞춰 줄이되, 글자를 읽을 수 있는 이 배율 아래로는 줄이지 않고 가로 스크롤한다
-const MIN_SCALE = 0.75;
+const MIN_SCALE = matchMedia('(max-width: 600px)').matches ? 0.65 : 0.75;
 const svgWidth = (box) => box.querySelector('svg')?.viewBox.baseVal.width ?? 0;
 function fit(box) {
   const svg = box.querySelector('svg');
@@ -152,7 +168,7 @@ function fit(box) {
   svg.style.width = width * Math.max(MIN_SCALE, Math.min(1, room / width, 760 / height)) + 'px';
 }
 
-// 화면 가득 보는 버튼(네이티브 <dialog>). 읽기 좋은 크기로 열고, 전체 맞춤·확대·축소와 끌기로 살펴본다.
+// 화면 가득 보는 버튼(네이티브 <dialog>). 전체가 보이게 열고, 확대·축소와 끌기로 살펴본다.
 function zoomButton(figure) {
   const make = (text, label, onClick) => {
     const b = document.createElement('button');
@@ -202,8 +218,7 @@ function zoomButton(figure) {
     });
     document.body.append(dialog);
     dialog.showModal();
-    zoom(Math.max(narrow.matches ? 1 : 1.15, Math.min(2, whole())));
-    view.scrollTop = view.scrollLeft = 0;
+    zoom(Math.min(2, whole()));
   });
 }
 
@@ -228,7 +243,8 @@ function buildToc(root) {
   const fold = document.createElement('details');
   fold.className = 'toc-fold';
   const summary = document.createElement('summary');
-  summary.textContent = '목차';
+  const here = document.createElement('span'); // 지금 읽는 소제목. 스크롤하면 위에 붙어 따라온다
+  summary.append('목차', here);
   fold.append(summary, ...links());
   fold.addEventListener('click', (e) => { if (e.target.closest('a')) fold.open = false; });
   root.before(fold);
@@ -238,6 +254,7 @@ function buildToc(root) {
     let now = 0;
     headings.forEach((h, i) => { if (h.getBoundingClientRect().top < 160) now = i; });
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) now = headings.length - 1;
+    here.textContent = headings[0].getBoundingClientRect().top < 160 ? headings[now].textContent : '';
     wide.forEach((a, i) => {
       if (i === now) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
