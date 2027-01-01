@@ -11,6 +11,7 @@ import com.saip.blog.note.Note;
 import com.saip.blog.note.NoteNotFoundException;
 import com.saip.blog.note.NoteService;
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,6 +23,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
@@ -153,6 +155,12 @@ class PageController {
 		model.addAttribute("canonical", homeUrl() + "about");
 		model.addAttribute("description", "saip 블로그 소개와 연락처.");
 		return "about";
+	}
+
+	/** 연락처는 소개 페이지에 있다. 흔히 쓰는 주소라 직접 치고 들어오는 사람을 그리로 보낸다. */
+	@GetMapping("/contact")
+	ResponseEntity<Void> contact() {
+		return ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY).location(URI.create("/about#contact")).build();
 	}
 
 	@GetMapping("/privacy")

@@ -71,6 +71,14 @@ class PageControllerTest {
 	}
 
 	@Test
+	void contactGoesToAbout() throws Exception {
+		mvc.perform(get("/contact"))
+			.andExpect(status().isMovedPermanently())
+			.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/about#contact"));
+		mvc.perform(get("/about")).andExpect(content().string(containsString("id=\"contact\"")));
+	}
+
+	@Test
 	void notePageRendersMarkdown() throws Exception {
 		notes.create("Docker", "deploy", "배포", "|a|b|\n|-|-|\n|1|2|");
 

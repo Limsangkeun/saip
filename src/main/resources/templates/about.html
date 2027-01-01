@@ -19,7 +19,7 @@
       <h2>글 쓰는 법</h2>
       <p>글은 Claude Code와 같이 씁니다. 틀린 걸 알게 되면 그 글을 고치고, 고친 날짜를 제목 아래에 적습니다.</p>
 
-      <h2>연락</h2>
+      <h2 id="contact">연락</h2>
       <p>틀린 데가 있으면 댓글로 알려 주세요.
         <th:block th:unless="${email.isEmpty()}">다른 일은 <a th:href="|mailto:${email}|" th:text="${email}">이메일</a>로 보내 주세요.</th:block></p>
     </div>
