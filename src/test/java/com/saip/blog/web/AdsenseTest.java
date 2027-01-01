@@ -62,6 +62,16 @@ class AdsenseTest {
 		}
 	}
 
+	/** Cloudflare가 본문의 a@b를 가리면 되돌리는 스크립트가 nonce CSP에 막혀 [email protected]로 남는다. */
+	@Test
+	void notePageTurnsOffCloudflareEmailObfuscation() throws Exception {
+		notes.create("워크플로", "deploy", "배포", "uses: actions/checkout@v4.example");
+		String html = mvc.perform(get("/notes/워크플로")).andReturn().getResponse().getContentAsString();
+		int body = html.indexOf("checkout@v4.example", html.indexOf("<div class=\"markdown\">"));
+		int off = html.indexOf("<!--email_off-->");
+		assertTrue(0 < off && off < body && body < html.indexOf("<!--/email_off-->"), html);
+	}
+
 	@Test
 	void nonceChangesPerResponse() throws Exception {
 		String first = mvc.perform(get("/")).andReturn().getResponse().getHeader("Content-Security-Policy");

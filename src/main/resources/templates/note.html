@@ -3,6 +3,8 @@
 <head><title th:text="${note.title + ' · saip'}">Docker · saip</title></head>
 <body>
 <main class="main">
+  <!--/* Cloudflare 이메일 가리기를 끈다: 코드의 checkout@v4 등을 이메일로 보고 가리는데, 되돌리는 스크립트에는 nonce가 없어 막힌다 */-->
+  <!--email_off-->
   <article>
     <h1 th:text="${note.title}">Docker</h1>
     <p class="meta" th:text="${note.category.name + ' · 마지막 수정 ' + @dates.day(note.updatedAt)}">배포 · 마지막 수정 2026-10-24</p>
@@ -50,6 +52,7 @@
     <p th:if="${viewerSub == null}"><a th:href="@{/notes/{s}/comments/login(s=${note.slug})}">로그인하고 댓글 달기</a></p>
     <script th:if="${viewerSub != null}" th:nonce="${nonce}" type="module" th:src="@{/js/admin.js}"></script>
   </section>
+  <!--/email_off-->
 </main>
 <aside class="toc" aria-label="목차"><nav id="toc"></nav></aside>
 </body>
