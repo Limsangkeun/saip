@@ -399,6 +399,7 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
 .markdown table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.6; }
 .markdown th { padding: 9px 20px 9px 0; border-bottom: 2px solid var(--fg); font-size: 14px; text-align: left; white-space: nowrap; }
 .markdown td { min-width: 96px; overflow-wrap: break-word; padding: 11px 20px 11px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.markdown .num:not(:last-child) { padding-right: 40px; }
 .markdown .num { text-align: right; font-variant-numeric: tabular-nums; }
 /* 글머리 결론: "한눈에 보기" 바로 아래 문단 */
 .markdown h2[id^="한눈에"] + p { padding: 20px 24px; border-radius: 10px; background: var(--tip-bg); font-weight: 500; }
@@ -460,10 +461,6 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
 @media (max-width: 1180px) {
   .page { grid-template-columns: 268px minmax(0, 1fr); }
   .toc { display: none; }
-  .lead .lead-code { display: none; }
-  .lead.has-code { min-height: 0; }
-  .lead.has-code::after { display: block; }
-  .lead.has-code > :not(.lead-code) { max-width: 80%; }
   .toc-fold { display: block; position: sticky; top: 72px; z-index: 5; box-shadow: 0 -12px 0 var(--bg); }
   .toc-fold summary { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   html { scroll-padding-top: 136px; }
@@ -520,8 +517,8 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
   .post-meta { grid-column: 2; }
   .lead > *, .lead.has-code > :not(.lead-code) { max-width: none; }
   /* 좁은 화면은 글 아래에 걸친다 */
-  .lead.has-code { padding-bottom: 148px; }
-  .lead .lead-code { display: block; top: auto; left: 22px; right: -12px; bottom: -14px; width: auto; height: 138px; font-size: 12.5px; }
+  .lead.has-code { padding-bottom: 212px; }
+  .lead .lead-code { display: block; top: auto; left: 22px; right: -12px; bottom: -14px; width: auto; height: 202px; font-size: 12.5px; }
   .lead-icon.lead-icon, .lead.has-code::after { display: none; }
   .topic-head .ticon { width: 48px; height: 48px; padding: 10px; border-radius: 13px; }
   .markdown table { font-size: 14.5px; }
@@ -529,6 +526,14 @@ mark { padding: 0 2px; border-radius: 3px; background: var(--warning-bg); color:
   .diagram > .mermaid { padding-inline: 12px; }
   .diagram-dialog { width: 100vw; height: 100dvh; padding: 4px 0; border: 0; border-radius: 0; }
   .made-grid svg { height: 116px; }
+  .many table, .many tbody, .many tr, .many td { display: block; }
+  .many thead { display: none; }
+  .many tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .many tr:first-child { border-top: 2px solid var(--fg); }
+  .markdown .many td { position: relative; min-height: 30px; padding: 3px 0 3px 118px !important; border: 0; text-align: left; }
+  .markdown .many td::before { content: attr(data-label); position: absolute; left: 0; width: 108px; color: var(--muted); }
+  .markdown .many td:first-child { font-weight: 700; }
+  .markdown .many td:first-child::before { font-weight: 400; }
   .diagram { margin-inline: -16px; border-inline: 0; border-radius: 0; }
   .post-title { font-size: 18px; }
   .post-meta { display: flex; gap: 10px; margin: 0; text-align: left; }

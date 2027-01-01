@@ -1,6 +1,8 @@
 // 노트 본문 꾸미기: 복사 버튼, Mermaid, 코드 색상, 목차
 const LANGS = { js: 'JavaScript', javascript: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript', java: 'Java', python: 'Python', py: 'Python', sql: 'SQL', bash: 'Shell', sh: 'Shell', shell: 'Shell', powershell: 'PowerShell', yaml: 'YAML', yml: 'YAML', json: 'JSON', html: 'HTML', css: 'CSS', xml: 'XML', dockerfile: 'Dockerfile', text: '', plaintext: '' };
 const NUMBER = /^(약 ?)?[+\-−±]?[$₩]?\d[\d,.]*\s*(%p?|원|만 ?원|억 ?원|달러|배|회|건|개|초|ms|MB|GB)?$/;
+let wrapCode = false;
+try { wrapCode = localStorage.getItem('wrap') === 'on'; } catch {}
 const isDark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
 
 // enhance()는 편집기 미리보기(admin.js)도 같이 쓴다.
@@ -12,7 +14,7 @@ export async function enhance(root) {
     figure.className = 'code';
     const bar = document.createElement('figcaption');
     const lang = code.className.match(/language-([\w+#-]+)/)?.[1] ?? '';
-    bar.append(Object.assign(document.createElement('span'), { textContent: LANGS[lang] ?? lang }));
+    bar.append(Object.assign(document.createElement('span'), { textContent: (LANGS[lang] ?? lang) || '텍스트' }));
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'copy-btn';
@@ -28,9 +30,23 @@ export async function enhance(root) {
     wrap.className = 'copy-btn wrap-btn';
     wrap.textContent = '줄바꿈';
     wrap.hidden = true;
-    wrap.setAttribute('aria-pressed', 'false');
-    wrap.addEventListener('click', () => wrap.setAttribute('aria-pressed', figure.classList.toggle('wrapped')));
-    new ResizeObserver(() => { if (!figure.classList.contains('wrapped')) wrap.hidden = pre.scrollWidth <= pre.clientWidth; }).observe(pre);
+    wrap.setAttribute('aria-pressed', wrapCode);
+    figure.classList.toggle('wrapped', wrapCode);
+    // 한 번 고르면 모든 코드에 적용하고 기억한다
+    wrap.addEventListener('click', () => {
+      wrapCode = !wrapCode;
+      try { localStorage.setItem('wrap', wrapCode ? 'on' : 'off'); } catch {}
+      for (const f of document.querySelectorAll('.code')) {
+        f.classList.toggle('wrapped', wrapCode);
+        f.querySelector('.wrap-btn').setAttribute('aria-pressed', wrapCode);
+      }
+    });
+    new ResizeObserver(() => { 
+      // 줄바꿈을 끈 상태로 재야 넘치는지 알 수 있다
+      figure.classList.remove('wrapped');
+      wrap.hidden = pre.scrollWidth <= pre.clientWidth;
+      figure.classList.toggle('wrapped', wrapCode);
+    }).observe(pre);
     bar.append(wrap, button);
     pre.replaceWith(figure);
     pre.tabIndex = 0; // 넘치는 코드를 키보드로도 가로 스크롤
@@ -54,8 +70,14 @@ export async function enhance(root) {
     table.replaceWith(box);
     box.append(table);
     // 값이 모두 숫자인 열은 자릿수를 비교하기 쉽게 오른쪽에 맞춘다
+    const heads = [...(table.tHead?.rows[0]?.cells ?? [])];
+    // 열이 많은 표는 좁은 화면에서 행마다 카드로 편다(CSS가 data-label을 열 이름으로 보여준다)
+    if (heads.length >= 4) {
+      box.classList.add('many');
+      for (const row of table.tBodies[0]?.rows ?? []) [...row.cells].forEach((td, i) => { td.dataset.label = heads[i]?.textContent ?? ''; });
+    }
     const rows = [...table.tBodies].flatMap((b) => [...b.rows]);
-    [...(table.tHead?.rows[0]?.cells ?? [])].forEach((th, i) => {
+    heads.forEach((th, i) => {
       if (rows.length < 2 || !rows.every((r) => NUMBER.test(r.cells[i]?.textContent.trim() ?? ''))) return;
       for (const cell of [th, ...rows.map((r) => r.cells[i])]) cell.classList.add('num');
     });
@@ -184,7 +206,7 @@ function fit(box) {
   svg.removeAttribute('height');
   svg.style.maxWidth = 'none';
   svg.style.height = 'auto';
-  svg.style.width = width * Math.max(MIN_SCALE, Math.min(1, room / width, 760 / height)) + 'px';
+  svg.style.width = width * Math.max(MIN_SCALE, Math.min(1, room / width, Math.max(0.85, 760 / height))) + 'px';
   box.parentElement.classList.toggle('tall', parseFloat(svg.style.width) * height / width > Math.max(640, innerHeight * 0.85));
 }
 

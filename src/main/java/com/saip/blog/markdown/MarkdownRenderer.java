@@ -27,7 +27,8 @@ import org.springframework.stereotype.Component;
 public class MarkdownRenderer {
 
 	private static final List<Extension> EXTENSIONS = List.of(TablesExtension.create(),
-			StrikethroughExtension.create(), TaskListItemsExtension.create(), AutolinkExtension.create(),
+			// 물결표 하나(9시~18시)는 취소선이 아니다
+				StrikethroughExtension.builder().requireTwoTildes(true).build(), TaskListItemsExtension.create(), AutolinkExtension.create(),
 			HeadingAnchorExtension.create(),
 			AlertsExtension.builder()
 				.addCustomType("NOTE", "참고")
@@ -118,7 +119,8 @@ public class MarkdownRenderer {
 		parser.parse(md).accept(new AbstractVisitor() {
 			@Override
 			public void visit(FencedCodeBlock block) {
-				if (block.getInfo().startsWith("mermaid")) {
+				// 언어가 없는 블록은 대개 실행 결과라 따로 떼어 놓으면 뜻을 알기 어렵다
+				if (block.getInfo().isBlank() || block.getInfo().matches("(mermaid|text|plaintext).*")) {
 					return;
 				}
 				List<String> code = block.getLiteral()
@@ -138,7 +140,10 @@ public class MarkdownRenderer {
 	}
 
 	private static int peekScore(String code, int width) {
-		return code.lines().mapToInt(l -> l.length() <= width ? l.strip().length() : 0).sum();
+		return code.lines().mapToInt(l -> {
+			long wide = l.chars().filter(c -> c >= 0x1100).count(); // 한글은 영문 두 글자 폭
+			return l.length() + wide <= width ? l.strip().length() : 0;
+		}).sum();
 	}
 
 	/** 본문에서 검색어가 처음 나온 곳의 앞뒤. 평문이라 화면에서는 th:text로 출력한다. */

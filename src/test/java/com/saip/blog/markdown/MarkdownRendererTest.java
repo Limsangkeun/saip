@@ -34,6 +34,19 @@ class MarkdownRendererTest {
 	}
 
 	@Test
+	void singleTildeIsNotStrikethrough() {
+		assertThat(renderer.render("9시~18시, 10시~19시")).doesNotContain("<del>");
+		assertThat(renderer.render("~~지움~~")).contains("<del>지움</del>");
+	}
+
+	@Test
+	void codePeekPicksLinesThatFit() {
+		String md = "```java\nimport a;\nint aa = 1;\nfoo(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);\nint bb = 2;\nint cc = 3;\n```\n\n```\n출력은 뺀다 출력은 뺀다\n```";
+		assertThat(renderer.codePeek(md, 2, 20)).isEqualTo("int bb = 2;\nint cc = 3;");
+		assertThat(renderer.codePeek("코드 없음", 2, 20)).isNull();
+	}
+
+	@Test
 	void mermaidKeptAsCode() {
 		assertThat(renderer.render("```mermaid\ngraph TD\n```")).contains("class=\"language-mermaid\"");
 	}

@@ -80,7 +80,7 @@ class PageController {
 		}
 		model.addAttribute("notes", withSummaries(recent));
 		// 크게 보여주는 세 편의 코드 몇 줄(없으면 null)
-		model.addAttribute("codes", recent.stream().limit(3).map(n -> n == recent.get(0) ? markdown.codePeek(n.getBodyMd(), 8, 38) : markdown.codePeek(n.getBodyMd(), 4, 48)).toList());
+		model.addAttribute("codes", recent.stream().limit(3).map(n -> n == recent.get(0) ? markdown.codePeek(n.getBodyMd(), 6, 36) : markdown.codePeek(n.getBodyMd(), 4, 48)).toList());
 		model.addAttribute("made", withSummaries(notes.tree()
 			.stream()
 			.filter(c -> c.getSlug().equals("project"))
